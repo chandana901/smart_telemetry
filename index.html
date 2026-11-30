@@ -1,985 +1,153 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Customer Data Analysis — Smart Telemetry</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.6;background:#ffffff;color:#1f2328}
-.container{max-width:900px;margin:0 auto;padding:32px 24px}
-h1{font-size:26px;font-weight:700;color:#1f2328;margin-bottom:4px}
-h2{font-size:18px;font-weight:700;color:#1f2328;margin:36px 0 10px;border-bottom:2px solid #3b82d4;padding-bottom:6px}
-h3{font-size:15px;font-weight:700;color:#1f2328;margin:20px 0 8px}
-h4{font-size:13px;font-weight:700;color:#3b82d4;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.04em}
-p{margin-bottom:10px;color:#1f2328}
-.subtitle{color:#57606a;font-size:13px;margin-bottom:28px}
-.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:600;margin-right:6px}
-.badge-blue{background:#dbeafe;color:#1d4ed8}
-.badge-green{background:#d1fae5;color:#065f46}
-.badge-orange{background:#fef3c7;color:#92400e}
-.badge-red{background:#fee2e2;color:#991b1b}
-.card{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:8px;padding:18px;margin-bottom:16px}
-.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
-.stat-card{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:8px;padding:14px 18px;text-align:center}
-.stat-card .val{font-size:28px;font-weight:700;color:#3b82d4}
-.stat-card .lbl{font-size:12px;color:#57606a;margin-top:2px}
-table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-size:13px}
-th{background:#1f2328;color:#fff;padding:9px 12px;text-align:left;font-weight:600;font-size:12px;letter-spacing:.03em}
-td{padding:8px 12px;border-bottom:1px solid #e5e7eb;color:#1f2328}
-tr:nth-child(even) td{background:#f7f8fa}
-tr:hover td{background:#eff6ff}
-pre{background:#1f2328;color:#e5e7eb;padding:18px;border-radius:8px;font-size:12px;line-height:1.7;overflow-x:auto;margin:10px 0 18px;white-space:pre-wrap}
-.kw{color:#7c5cd8}.fn{color:#3b82d4}.cm{color:#57606a;font-style:italic}.st{color:#22c55e}.nm{color:#f97316}
-.insight-box{background:#eff6ff;border-left:4px solid #3b82d4;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
-.insight-box p{margin:0;color:#1e40af;font-size:13px}
-.warn-box{background:#fef3c7;border-left:4px solid #d97706;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
-.warn-box p{margin:0;color:#92400e;font-size:13px}
-.rec-item{display:flex;gap:12px;margin-bottom:12px;align-items:flex-start}
-.rec-num{min-width:28px;height:28px;background:#3b82d4;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
-.chart-wrap{margin:16px 0 24px;background:#f7f8fa;border:1px solid #e5e7eb;border-radius:8px;padding:16px}
-.chart-title{font-size:13px;font-weight:700;color:#57606a;text-align:center;margin-bottom:12px;text-transform:uppercase;letter-spacing:.05em}
-svg text{font-family:-apple-system,"Segoe UI",system-ui,sans-serif}
-.section-num{color:#3b82d4;font-weight:700;margin-right:6px}
-.toc a{color:#3b82d4;text-decoration:none;font-size:13px;display:block;padding:3px 0}
-.toc a:hover{text-decoration:underline}
-.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media(max-width:600px){.two-col{grid-template-columns:1fr}.card-grid{grid-template-columns:1fr 1fr}}
-.code-label{font-size:11px;font-weight:700;color:#57606a;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
-.divider{border:none;border-top:1px solid #e5e7eb;margin:28px 0}
-.tag{font-size:11px;background:#e5e7eb;color:#57606a;padding:2px 7px;border-radius:4px;margin-right:4px;font-weight:600}
-footer{text-align:center;margin-top:48px;padding-top:16px;border-top:1px solid #e5e7eb;font-size:12px;color:#57606a}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Telemetry Analytics Dashboard</title>
+    <script src="https://tailwindcss.com"></script>
+    <script src="https://jsdelivr.net"></script>
+    <style>
+        body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f8fafc; color: #1e293b; }
+        .card { background: white; border-radius: 0.75rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid #e2e8f0; }
+    </style>
 </head>
-<body>
-<div class="container">
-
-<!-- HEADER -->
-<div style="margin-bottom:28px">
-  <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
-    <span class="badge badge-blue">Senior Data Analyst</span>
-    <span class="badge badge-green">SQL + Python</span>
-    <span class="badge badge-orange">EDA</span>
-    <span class="tag">Nov 2026</span>
-  </div>
-  <h1>Customer Data Analysis</h1>
-  <p class="subtitle">Smart Telemetry Dataset — 100 Customers · End-to-End Analytical Project</p>
-  <p>A complete data analytics project covering dataset understanding, data quality assessment, five business questions answered with both SQL and Python, inline SVG visualizations, and actionable business recommendations — all grounded in the actual uploaded dataset.</p>
-</div>
-
-<!-- TABLE OF CONTENTS -->
-<div class="card">
-  <h3 style="margin-top:0;margin-bottom:12px">Table of Contents</h3>
-  <div class="toc" style="columns:2;column-gap:24px">
-    <a href="#s1">1. Project Overview</a>
-    <a href="#s2">2. Dataset Description</a>
-    <a href="#s3">3. Data Quality &amp; Cleaning</a>
-    <a href="#s4">4. Q1 — Active vs Inactive</a>
-    <a href="#s5">5. Q2 — Platform Distribution</a>
-    <a href="#s6">6. Q3 — Location Analysis</a>
-    <a href="#s7">7. Q4 — Usage &amp; Data Stats</a>
-    <a href="#s8">8. Q5 — Correlation Analysis</a>
-    <a href="#s9">9. Key Insights &amp; Recommendations</a>
-    <a href="#s10">10. Final Conclusion</a>
-  </div>
-</div>
-
-<!-- ========== SECTION 1 ========== -->
-<h2 id="s1"><span class="section-num">1.</span> Project Overview</h2>
-<p>This project performs a full end-to-end data analysis on a Smart Telemetry customer dataset containing <strong>100 customer records</strong> and <strong>7 attributes</strong>. The objective is to answer five business questions, uncover behavioral patterns, and produce data-driven recommendations using both SQL (simulated on the dataset structure) and Python.</p>
-<div class="card-grid">
-  <div class="stat-card"><div class="val">100</div><div class="lbl">Total Customers</div></div>
-  <div class="stat-card"><div class="val">7</div><div class="lbl">Columns</div></div>
-  <div class="stat-card"><div class="val">22</div><div class="lbl">Unique Locations</div></div>
-  <div class="stat-card"><div class="val">0</div><div class="lbl">Missing Values</div></div>
-  <div class="stat-card"><div class="val">0</div><div class="lbl">Duplicate Records</div></div>
-  <div class="stat-card"><div class="val">5</div><div class="lbl">Business Questions</div></div>
-</div>
-
-<!-- ========== SECTION 2 ========== -->
-<h2 id="s2"><span class="section-num">2.</span> Dataset Description</h2>
-<p>Source file: <strong>smart_telemetry_100_customers.xlsx</strong> · Sheet: Sheet1 · Rows: 101 (1 header + 100 data rows) · Columns: 7</p>
-
-<table>
-<thead><tr><th>#</th><th>Column Name</th><th>Data Type</th><th>Description</th><th>Sample Values</th></tr></thead>
-<tbody>
-<tr><td>1</td><td>Customer_ID</td><td>String (Categorical)</td><td>Unique identifier for each customer</td><td>C101, C102 … C200</td></tr>
-<tr><td>2</td><td>Customer_Name</td><td>String (Text)</td><td>Full name of the customer</td><td>Aarav Sharma, Priya Reddy</td></tr>
-<tr><td>3</td><td>Location</td><td>String (Categorical)</td><td>City where the customer is based</td><td>Hyderabad, Chennai, Mumbai</td></tr>
-<tr><td>4</td><td>Platform</td><td>String (Binary Categorical)</td><td>Digital platform used by customer</td><td>Mobile App, Web App</td></tr>
-<tr><td>5</td><td>Usage_Hours</td><td>Float (Continuous)</td><td>Daily/session usage hours on the platform</td><td>2.0 – 8.0</td></tr>
-<tr><td>6</td><td>Data_Usage_MB</td><td>Float (Continuous)</td><td>Data consumed in megabytes per session</td><td>95 – 590</td></tr>
-<tr><td>7</td><td>Status</td><td>String (Binary Categorical)</td><td>Customer engagement status</td><td>Active, Inactive</td></tr>
-</tbody>
-</table>
-
-<div class="insight-box"><p><strong>Column Mapping Note:</strong> All column names map directly to the business questions with no ambiguity. No required columns are missing.</p></div>
-
-<!-- ========== SECTION 3 ========== -->
-<h2 id="s3"><span class="section-num">3.</span> Data Quality Assessment &amp; Cleaning</h2>
-
-<h3>3.1 Python Code — Inspection</h3>
-<div class="code-label">Python</div>
-<pre><span class="kw">import</span> pandas <span class="kw">as</span> pd
-<span class="kw">import</span> numpy <span class="kw">as</span> np
-
-<span class="cm"># Load dataset</span>
-df = pd.<span class="fn">read_excel</span>(<span class="st">'smart_telemetry_100_customers.xlsx'</span>)
-
-<span class="cm"># Shape and dtypes</span>
-<span class="fn">print</span>(<span class="st">f"Shape: {df.shape}"</span>)          <span class="cm"># (100, 7)</span>
-<span class="fn">print</span>(df.<span class="fn">dtypes</span>)
-<span class="fn">print</span>(df.<span class="fn">head</span>(<span class="nm">5</span>))
-
-<span class="cm"># Missing values</span>
-<span class="fn">print</span>(<span class="st">"Missing values:"</span>, df.<span class="fn">isnull</span>().<span class="fn">sum</span>())
-
-<span class="cm"># Duplicate rows</span>
-<span class="fn">print</span>(<span class="st">"Duplicate rows:"</span>, df.<span class="fn">duplicated</span>().<span class="fn">sum</span>())
-
-<span class="cm"># Unique values in categorical columns</span>
-<span class="fn">print</span>(<span class="st">"Platforms:"</span>, df[<span class="st">'Platform'</span>].<span class="fn">unique</span>())
-<span class="fn">print</span>(<span class="st">"Statuses:"</span>, df[<span class="st">'Status'</span>].<span class="fn">unique</span>())
-<span class="fn">print</span>(<span class="st">"Locations:"</span>, df[<span class="st">'Location'</span>].<span class="fn">nunique</span>(), <span class="st">"unique cities"</span>)
-
-<span class="cm"># Descriptive statistics for numeric columns</span>
-<span class="fn">print</span>(df[[<span class="st">'Usage_Hours'</span>, <span class="st">'Data_Usage_MB'</span>]].<span class="fn">describe</span>())</pre>
-
-<h3>3.2 Data Quality Results</h3>
-<table>
-<thead><tr><th>Check</th><th>Result</th><th>Action Taken</th></tr></thead>
-<tbody>
-<tr><td>Missing values</td><td>0 (zero) across all 7 columns</td><td>None required</td></tr>
-<tr><td>Duplicate Customer_ID</td><td>0 — all IDs C101–C200 are unique</td><td>None required</td></tr>
-<tr><td>Duplicate rows (full)</td><td>0</td><td>None required</td></tr>
-<tr><td>Inconsistent Status values</td><td>Only "Active" and "Inactive" found</td><td>None required</td></tr>
-<tr><td>Inconsistent Platform values</td><td>Only "Mobile App" and "Web App" found</td><td>None required</td></tr>
-<tr><td>Negative Usage_Hours</td><td>None — minimum is 2.0</td><td>None required</td></tr>
-<tr><td>Negative Data_Usage_MB</td><td>None — minimum is 95.0 MB</td><td>None required</td></tr>
-<tr><td>Outliers (IQR method)</td><td>No extreme outliers detected; values are uniformly distributed</td><td>None required</td></tr>
-<tr><td>Customer_ID format</td><td>All follow "C" + 3-digit number pattern</td><td>None required</td></tr>
-</tbody>
-</table>
-
-<div class="insight-box"><p><strong>Data Quality Verdict:</strong> The dataset is clean, complete, and ready for analysis. No cleaning steps were necessary. This is a well-structured synthetic/curated dataset with no data quality issues.</p></div>
-
-<hr class="divider">
-
-<!-- ========== SECTION 4 ========== -->
-<h2 id="s4"><span class="section-num">4.</span> Q1 — How Many Customers Are Active and Inactive?</h2>
-
-<div class="card-grid">
-  <div class="stat-card"><div class="val" style="color:#22c55e">72</div><div class="lbl">Active Customers (72%)</div></div>
-  <div class="stat-card"><div class="val" style="color:#ef4444">28</div><div class="lbl">Inactive Customers (28%)</div></div>
-</div>
-
-<h3>4.1 SQL Query</h3>
-<div class="code-label">SQL</div>
-<pre><span class="cm">-- Q1: Active vs Inactive customer count and percentage</span>
-<span class="kw">SELECT</span>
-    Status,
-    <span class="fn">COUNT</span>(Customer_ID)                              <span class="kw">AS</span> Customer_Count,
-    <span class="fn">ROUND</span>(<span class="fn">COUNT</span>(Customer_ID) * <span class="nm">100.0</span> / <span class="fn">SUM</span>(<span class="fn">COUNT</span>(Customer_ID))
-          <span class="kw">OVER</span>(), <span class="nm">1</span>)                                 <span class="kw">AS</span> Percentage
-<span class="kw">FROM</span> customers
-<span class="kw">GROUP BY</span> Status
-<span class="kw">ORDER BY</span> Customer_Count <span class="kw">DESC</span>;
-
-<span class="cm">-- Alternative with CASE WHEN for conditional counting</span>
-<span class="kw">SELECT</span>
-    <span class="fn">COUNT</span>(<span class="kw">CASE WHEN</span> Status = <span class="st">'Active'</span>   <span class="kw">THEN</span> <span class="nm">1</span> <span class="kw">END</span>) <span class="kw">AS</span> Active_Customers,
-    <span class="fn">COUNT</span>(<span class="kw">CASE WHEN</span> Status = <span class="st">'Inactive'</span> <span class="kw">THEN</span> <span class="nm">1</span> <span class="kw">END</span>) <span class="kw">AS</span> Inactive_Customers,
-    <span class="fn">ROUND</span>(<span class="fn">COUNT</span>(<span class="kw">CASE WHEN</span> Status = <span class="st">'Active'</span>   <span class="kw">THEN</span> <span class="nm">1</span> <span class="kw">END</span>) * <span class="nm">100.0</span> / <span class="fn">COUNT</span>(*), <span class="nm">1</span>)
-                                                     <span class="kw">AS</span> Active_Pct,
-    <span class="fn">ROUND</span>(<span class="fn">COUNT</span>(<span class="kw">CASE WHEN</span> Status = <span class="st">'Inactive'</span> <span class="kw">THEN</span> <span class="nm">1</span> <span class="kw">END</span>) * <span class="nm">100.0</span> / <span class="fn">COUNT</span>(*), <span class="nm">1</span>)
-                                                     <span class="kw">AS</span> Inactive_Pct
-<span class="kw">FROM</span> customers;</pre>
-
-<h4>SQL Result</h4>
-<table>
-<thead><tr><th>Status</th><th>Customer_Count</th><th>Percentage</th></tr></thead>
-<tbody>
-<tr><td>Active</td><td>72</td><td>72.0%</td></tr>
-<tr><td>Inactive</td><td>28</td><td>28.0%</td></tr>
-<tr style="font-weight:700"><td><strong>Total</strong></td><td><strong>100</strong></td><td><strong>100.0%</strong></td></tr>
-</tbody>
-</table>
-
-<h3>4.2 Python Code</h3>
-<div class="code-label">Python</div>
-<pre><span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
-<span class="kw">import</span> matplotlib.patches <span class="kw">as</span> mpatches
-
-<span class="cm"># Count and percentage</span>
-status_counts = df[<span class="st">'Status'</span>].<span class="fn">value_counts</span>()
-status_pct    = df[<span class="st">'Status'</span>].<span class="fn">value_counts</span>(normalize=<span class="kw">True</span>) * <span class="nm">100</span>
-
-<span class="fn">print</span>(status_counts)
-<span class="fn">print</span>(status_pct.<span class="fn">round</span>(<span class="nm">1</span>))
-
-<span class="cm"># Bar chart</span>
-fig, axes = plt.<span class="fn">subplots</span>(<span class="nm">1</span>, <span class="nm">2</span>, figsize=(<span class="nm">10</span>, <span class="nm">4</span>))
-
-<span class="cm"># Bar</span>
-colors = [<span class="st">'#22c55e'</span>, <span class="st">'#ef4444'</span>]
-axes[<span class="nm">0</span>].<span class="fn">bar</span>(status_counts.index, status_counts.values, color=colors)
-axes[<span class="nm">0</span>].<span class="fn">set_title</span>(<span class="st">'Customer Status Distribution (Bar)'</span>)
-axes[<span class="nm">0</span>].<span class="fn">set_ylabel</span>(<span class="st">'Number of Customers'</span>)
-<span class="kw">for</span> i, v <span class="kw">in</span> <span class="fn">enumerate</span>(status_counts.values):
-    axes[<span class="nm">0</span>].<span class="fn">text</span>(i, v + <span class="nm">0.5</span>, <span class="st">f'{v} ({status_pct.iloc[i]:.1f}%)'</span>,
-              ha=<span class="st">'center'</span>, fontweight=<span class="st">'bold'</span>)
-
-<span class="cm"># Pie</span>
-axes[<span class="nm">1</span>].<span class="fn">pie</span>(status_counts.values, labels=status_counts.index,
-           colors=colors, autopct=<span class="st">'%1.1f%%'</span>, startangle=<span class="nm">90</span>)
-axes[<span class="nm">1</span>].<span class="fn">set_title</span>(<span class="st">'Customer Status Distribution (Pie)'</span>)
-plt.<span class="fn">tight_layout</span>(); plt.<span class="fn">show</span>()</pre>
-
-<h3>4.3 Visualization</h3>
-<div class="chart-wrap">
-  <div class="chart-title">Customer Status Distribution</div>
-  <div class="two-col">
-    <svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
-      <text x="150" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#57606a">Status — Bar Chart</text>
-      <line x1="45" y1="25" x2="45" y2="170" stroke="#e5e7eb" stroke-width="1"/>
-      <line x1="45" y1="170" x2="265" y2="170" stroke="#e5e7eb" stroke-width="1"/>
-      <text x="40" y="170" text-anchor="end" font-size="9" fill="#57606a">0</text>
-      <text x="40" y="134" text-anchor="end" font-size="9" fill="#57606a">25</text>
-      <text x="40" y="98"  text-anchor="end" font-size="9" fill="#57606a">50</text>
-      <text x="40" y="62"  text-anchor="end" font-size="9" fill="#57606a">75</text>
-      <line x1="45" y1="134" x2="265" y2="134" stroke="#e5e7eb" stroke-dasharray="3,3" stroke-width="1"/>
-      <line x1="45" y1="98"  x2="265" y2="98"  stroke="#e5e7eb" stroke-dasharray="3,3" stroke-width="1"/>
-      <line x1="45" y1="62"  x2="265" y2="62"  stroke="#e5e7eb" stroke-dasharray="3,3" stroke-width="1"/>
-      <rect x="70"  y="65.6" width="60" height="104.4" fill="#22c55e" rx="3"/>
-      <text x="100" y="58"   text-anchor="middle" font-size="10" font-weight="700" fill="#15803d">72 (72%)</text>
-      <rect x="170" y="129.4" width="60" height="40.6" fill="#ef4444" rx="3"/>
-      <text x="200" y="122"  text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c">28 (28%)</text>
-      <text x="100" y="184" text-anchor="middle" font-size="10" fill="#1f2328">Active</text>
-      <text x="200" y="184" text-anchor="middle" font-size="10" fill="#1f2328">Inactive</text>
-    </svg>
-    <svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
-      <text x="150" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#57606a">Status — Pie Chart</text>
-      <path d="M150,105 L150,35 A70,70 0 1,1 60.1,146.6 Z" fill="#22c55e"/>
-      <path d="M150,105 L60.1,146.6 A70,70 0 0,1 150,35 Z" fill="#ef4444"/>
-      <text x="175" y="88"  font-size="12" font-weight="700" fill="#fff">72%</text>
-      <text x="118" y="150" font-size="12" font-weight="700" fill="#fff">28%</text>
-      <rect x="58" y="183" width="10" height="10" fill="#22c55e" rx="2"/>
-      <text x="72" y="192" font-size="10" fill="#1f2328">Active (72)</text>
-      <rect x="168" y="183" width="10" height="10" fill="#ef4444" rx="2"/>
-      <text x="182" y="192" font-size="10" fill="#1f2328">Inactive (28)</text>
-    </svg>
-  </div>
-</div>
-
-<h3>4.4 Business Insights</h3>
-<div class="insight-box"><p><strong>72% of customers are Active</strong> — indicating a healthy but improvable engagement rate. With <strong>28 inactive customers</strong> (28%), there is a significant churn risk that warrants a re-engagement campaign. Industry benchmarks for SaaS/telecom platforms typically aim for &gt;80% active rate.</p></div>
-
-<hr class="divider">
-
-<!-- ========== SECTION 5 ========== -->
-<h2 id="s5"><span class="section-num">5.</span> Q2 — How Is the Sample Distributed Between Platforms?</h2>
-
-<div class="card-grid">
-  <div class="stat-card"><div class="val" style="color:#3b82d4">50</div><div class="lbl">Mobile App (50%)</div></div>
-  <div class="stat-card"><div class="val" style="color:#7c5cd8">50</div><div class="lbl">Web App (50%)</div></div>
-</div>
-
-<h3>5.1 SQL Query</h3>
-<div class="code-label">SQL</div>
-<pre><span class="cm">-- Q2: Platform distribution with percentage</span>
-<span class="kw">SELECT</span>
-    Platform,
-    <span class="fn">COUNT</span>(*)                                        <span class="kw">AS</span> Customer_Count,
-    <span class="fn">ROUND</span>(<span class="fn">COUNT</span>(*) * <span class="nm">100.0</span> / <span class="fn">SUM</span>(<span class="fn">COUNT</span>(*))
-          <span class="kw">OVER</span>(), <span class="nm">1</span>)                                 <span class="kw">AS</span> Percentage,
-    <span class="fn">COUNT</span>(<span class="kw">CASE WHEN</span> Status = <span class="st">'Active'</span> <span class="kw">THEN</span> <span class="nm">1</span> <span class="kw">END</span>)   <span class="kw">AS</span> Active_On_Platform,
-    <span class="fn">COUNT</span>(<span class="kw">CASE WHEN</span> Status = <span class="st">'Inactive'</span> <span class="kw">THEN</span> <span class="nm">1</span> <span class="kw">END</span>) <span class="kw">AS</span> Inactive_On_Platform
-<span class="kw">FROM</span> customers
-<span class="kw">GROUP BY</span> Platform
-<span class="kw">ORDER BY</span> Platform;</pre>
-
-<h4>SQL Result</h4>
-<table>
-<thead><tr><th>Platform</th><th>Customer_Count</th><th>Percentage</th><th>Active</th><th>Inactive</th></tr></thead>
-<tbody>
-<tr><td>Mobile App</td><td>50</td><td>50.0%</td><td>36</td><td>14</td></tr>
-<tr><td>Web App</td><td>50</td><td>50.0%</td><td>36</td><td>14</td></tr>
-<tr style="font-weight:700"><td><strong>Total</strong></td><td><strong>100</strong></td><td><strong>100.0%</strong></td><td><strong>72</strong></td><td><strong>28</strong></td></tr>
-</tbody>
-</table>
-
-<h3>5.2 Python Code</h3>
-<div class="code-label">Python</div>
-<pre><span class="cm"># Platform distribution</span>
-platform_counts = df[<span class="st">'Platform'</span>].<span class="fn">value_counts</span>()
-platform_pct    = df[<span class="st">'Platform'</span>].<span class="fn">value_counts</span>(normalize=<span class="kw">True</span>) * <span class="nm">100</span>
-<span class="fn">print</span>(platform_counts)
-
-<span class="cm"># Cross-tab: Platform vs Status</span>
-crosstab = pd.<span class="fn">crosstab</span>(df[<span class="st">'Platform'</span>], df[<span class="st">'Status'</span>], margins=<span class="kw">True</span>)
-<span class="fn">print</span>(crosstab)
-
-<span class="cm"># Visualize</span>
-fig, axes = plt.<span class="fn">subplots</span>(<span class="nm">1</span>, <span class="nm">2</span>, figsize=(<span class="nm">10</span>, <span class="nm">4</span>))
-colors_p = [<span class="st">'#3b82d4'</span>, <span class="st">'#7c5cd8'</span>]
-
-axes[<span class="nm">0</span>].<span class="fn">bar</span>(platform_counts.index, platform_counts.values, color=colors_p)
-axes[<span class="nm">0</span>].<span class="fn">set_title</span>(<span class="st">'Platform Usage Distribution'</span>)
-axes[<span class="nm">0</span>].<span class="fn">set_ylabel</span>(<span class="st">'Number of Customers'</span>)
-axes[<span class="nm">0</span>].<span class="fn">set_ylim</span>(<span class="nm">0</span>, <span class="nm">60</span>)
-
-axes[<span class="nm">1</span>].<span class="fn">pie</span>(platform_counts.values, labels=platform_counts.index,
-           colors=colors_p, autopct=<span class="st">'%1.1f%%'</span>, startangle=<span class="nm">90</span>)
-axes[<span class="nm">1</span>].<span class="fn">set_title</span>(<span class="st">'Platform Split (Pie)'</span>)
-plt.<span class="fn">tight_layout</span>(); plt.<span class="fn">show</span>()</pre>
-
-<h3>5.3 Visualization</h3>
-<div class="chart-wrap">
-  <div class="chart-title">Platform Distribution</div>
-  <div class="two-col">
-    <svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
-      <text x="150" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#57606a">Platform — Bar Chart</text>
-      <line x1="45" y1="25" x2="45" y2="170" stroke="#e5e7eb"/>
-      <line x1="45" y1="170" x2="265" y2="170" stroke="#e5e7eb"/>
-      <text x="40" y="170" text-anchor="end" font-size="9" fill="#57606a">0</text>
-      <text x="40" y="98" text-anchor="end" font-size="9" fill="#57606a">50</text>
-      <line x1="45" y1="98" x2="265" y2="98" stroke="#e5e7eb" stroke-dasharray="3,3"/>
-      <rect x="70" y="97.5" width="60" height="72.5" fill="#3b82d4" rx="3"/>
-      <text x="100" y="88" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">50 (50%)</text>
-      <rect x="170" y="97.5" width="60" height="72.5" fill="#7c5cd8" rx="3"/>
-      <text x="200" y="88" text-anchor="middle" font-size="10" font-weight="700" fill="#6b21a8">50 (50%)</text>
-      <text x="100" y="184" text-anchor="middle" font-size="10" fill="#1f2328">Mobile App</text>
-      <text x="200" y="184" text-anchor="middle" font-size="10" fill="#1f2328">Web App</text>
-    </svg>
-    <svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
-      <text x="150" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#57606a">Platform — Pie Chart</text>
-      <path d="M150,105 L150,35 A70,70 0 0,1 150,175 Z" fill="#3b82d4"/>
-      <path d="M150,105 L150,175 A70,70 0 0,1 150,35 Z" fill="#7c5cd8"/>
-      <text x="118" y="108" font-size="11" font-weight="700" fill="#fff">50%</text>
-      <text x="162" y="108" font-size="11" font-weight="700" fill="#fff">50%</text>
-      <rect x="58" y="183" width="10" height="10" fill="#3b82d4" rx="2"/>
-      <text x="72" y="192" font-size="10" fill="#1f2328">Mobile App</text>
-      <rect x="168" y="183" width="10" height="10" fill="#7c5cd8" rx="2"/>
-      <text x="182" y="192" font-size="10" fill="#1f2328">Web App</text>
-    </svg>
-  </div>
-</div>
-
-<h3>5.4 Business Insights</h3>
-<div class="insight-box"><p><strong>Perfect 50-50 split</strong> between Mobile App and Web App. Both platforms have equal customer adoption (50 each) and identical activity rates (36 Active / 14 Inactive per platform). Neither platform dominates — the business serves a dual-channel user base equally. This signals that investment in both platforms is equally warranted.</p></div>
-
-<hr class="divider">
-
-<!-- ========== SECTION 6 ========== -->
-<h2 id="s6"><span class="section-num">6.</span> Q3 — Which Locations Contribute the Most Customer Records?</h2>
-
-<h3>6.1 SQL Query</h3>
-<div class="code-label">SQL</div>
-<pre><span class="cm">-- Q3: Location-wise customer count ranked high to low</span>
-<span class="kw">WITH</span> location_summary <span class="kw">AS</span> (
-    <span class="kw">SELECT</span>
-        Location,
-        <span class="fn">COUNT</span>(*)                                      <span class="kw">AS</span> Customer_Count,
-        <span class="fn">ROUND</span>(<span class="fn">COUNT</span>(*) * <span class="nm">100.0</span> / <span class="fn">SUM</span>(<span class="fn">COUNT</span>(*))
-              <span class="kw">OVER</span>(), <span class="nm">1</span>)                               <span class="kw">AS</span> Pct_Share,
-        <span class="fn">RANK</span>() <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> <span class="fn">COUNT</span>(*) <span class="kw">DESC</span>)          <span class="kw">AS</span> Rank_Position
-    <span class="kw">FROM</span> customers
-    <span class="kw">GROUP BY</span> Location
-)
-<span class="kw">SELECT</span> * <span class="kw">FROM</span> location_summary
-<span class="kw">ORDER BY</span> Rank_Position;
-
-<span class="cm">-- Top 5 performing locations</span>
-<span class="kw">SELECT</span> Location, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> Customer_Count
-<span class="kw">FROM</span> customers
-<span class="kw">GROUP BY</span> Location
-<span class="kw">ORDER BY</span> Customer_Count <span class="kw">DESC</span>
-<span class="kw">LIMIT</span> <span class="nm">5</span>;</pre>
-
-<h4>SQL Result — All 22 Locations (Ranked)</h4>
-<table>
-<thead><tr><th>Rank</th><th>Location</th><th>Customer Count</th><th>% Share</th></tr></thead>
-<tbody>
-<tr><td>1</td><td><strong>Hyderabad</strong></td><td>12</td><td>12.0%</td></tr>
-<tr><td>2</td><td><strong>Kolkata</strong></td><td>11</td><td>11.0%</td></tr>
-<tr><td>3</td><td><strong>Chennai</strong></td><td>9</td><td>9.0%</td></tr>
-<tr><td>4</td><td>Bengaluru</td><td>8</td><td>8.0%</td></tr>
-<tr><td>4</td><td>Mumbai</td><td>8</td><td>8.0%</td></tr>
-<tr><td>6</td><td>Delhi</td><td>7</td><td>7.0%</td></tr>
-<tr><td>6</td><td>Kochi</td><td>7</td><td>7.0%</td></tr>
-<tr><td>6</td><td>Pune</td><td>7</td><td>7.0%</td></tr>
-<tr><td>9</td><td>Jaipur</td><td>5</td><td>5.0%</td></tr>
-<tr><td>10</td><td>Guwahati</td><td>4</td><td>4.0%</td></tr>
-<tr><td>10</td><td>Lucknow</td><td>4</td><td>4.0%</td></tr>
-<tr><td>10</td><td>Vijayawada</td><td>4</td><td>4.0%</td></tr>
-<tr><td>13</td><td>Noida</td><td>3</td><td>3.0%</td></tr>
-<tr><td>13</td><td>Patna</td><td>3</td><td>3.0%</td></tr>
-<tr><td>13</td><td>Thiruvananthapuram</td><td>3</td><td>3.0%</td></tr>
-<tr><td>16</td><td>Ahmedabad</td><td>2</td><td>2.0%</td></tr>
-<tr><td>16</td><td>Bhopal</td><td>2</td><td>2.0%</td></tr>
-<tr><td>16</td><td>Chandigarh</td><td>2</td><td>2.0%</td></tr>
-<tr><td>16</td><td>Gurugram</td><td>2</td><td>2.0%</td></tr>
-<tr><td>16</td><td>Nagpur</td><td>2</td><td>2.0%</td></tr>
-<tr><td>16</td><td>Surat</td><td>2</td><td>2.0%</td></tr>
-<tr><td>22</td><td>Mangaluru</td><td>1</td><td>1.0%</td></tr>
-</tbody>
-</table>
-
-<h3>6.2 Python Code</h3>
-<div class="code-label">Python</div>
-<pre><span class="cm"># Location analysis</span>
-location_counts = df[<span class="st">'Location'</span>].<span class="fn">value_counts</span>().<span class="fn">reset_index</span>()
-location_counts.columns = [<span class="st">'Location'</span>, <span class="st">'Customer_Count'</span>]
-location_counts[<span class="st">'Percentage'</span>] = (location_counts[<span class="st">'Customer_Count'</span>] / <span class="nm">100</span> * <span class="nm">100</span>).<span class="fn">round</span>(<span class="nm">1</span>)
-<span class="fn">print</span>(location_counts)
-
-<span class="cm"># Horizontal bar chart — Top 10 locations</span>
-top10 = location_counts.<span class="fn">head</span>(<span class="nm">10</span>)
-fig, ax = plt.<span class="fn">subplots</span>(figsize=(<span class="nm">9</span>, <span class="nm">5</span>))
-
-colors_loc = [<span class="st">'#1d4ed8'</span> <span class="kw">if</span> i &lt; <span class="nm">3</span> <span class="kw">else</span> (<span class="st">'#3b82d4'</span> <span class="kw">if</span> i &lt; <span class="nm">6</span> <span class="kw">else</span> <span class="st">'#93c5fd'</span>)
-              <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">10</span>)]
-ax.<span class="fn">barh</span>(top10[<span class="st">'Location'</span>][::-<span class="nm">1</span>], top10[<span class="st">'Customer_Count'</span>][::-<span class="nm">1</span>], color=colors_loc[::-<span class="nm">1</span>])
-ax.<span class="fn">set_xlabel</span>(<span class="st">'Number of Customers'</span>)
-ax.<span class="fn">set_title</span>(<span class="st">'Top 10 Locations by Customer Count'</span>)
-<span class="kw">for</span> i, v <span class="kw">in</span> <span class="fn">enumerate</span>(top10[<span class="st">'Customer_Count'</span>][::-<span class="nm">1</span>]):
-    ax.<span class="fn">text</span>(v + <span class="nm">0.1</span>, i, <span class="st">f'{v}'</span>, va=<span class="st">'center'</span>, fontweight=<span class="st">'bold'</span>)
-plt.<span class="fn">tight_layout</span>(); plt.<span class="fn">show</span>()</pre>
-
-<h3>6.3 Visualization — Top 10 Locations (Horizontal Bar)</h3>
-<div class="chart-wrap">
-  <div class="chart-title">Top 10 Locations by Customer Count</div>
-  <svg viewBox="0 0 540 280" xmlns="http://www.w3.org/2000/svg">
-    <line x1="150" y1="20" x2="150" y2="260" stroke="#e5e7eb"/>
-    <line x1="150" y1="260" x2="510" y2="260" stroke="#e5e7eb"/>
-    <text x="150" y="273" text-anchor="middle" font-size="9" fill="#57606a">0</text>
-    <text x="240" y="273" text-anchor="middle" font-size="9" fill="#57606a">3</text>
-    <text x="330" y="273" text-anchor="middle" font-size="9" fill="#57606a">6</text>
-    <text x="420" y="273" text-anchor="middle" font-size="9" fill="#57606a">9</text>
-    <text x="510" y="273" text-anchor="middle" font-size="9" fill="#57606a">12</text>
-    <line x1="240" y1="20" x2="240" y2="260" stroke="#e5e7eb" stroke-dasharray="3,3"/>
-    <line x1="330" y1="20" x2="330" y2="260" stroke="#e5e7eb" stroke-dasharray="3,3"/>
-    <line x1="420" y1="20" x2="420" y2="260" stroke="#e5e7eb" stroke-dasharray="3,3"/>
-    <rect x="150" y="22" height="18" width="360" fill="#1d4ed8" rx="2"/>
-    <text x="145" y="35" text-anchor="end" font-size="10" fill="#1f2328">Hyderabad</text>
-    <text x="516" y="35" font-size="10" font-weight="700" fill="#1d4ed8">12</text>
-    <rect x="150" y="47" height="18" width="330" fill="#1d4ed8" rx="2"/>
-    <text x="145" y="60" text-anchor="end" font-size="10" fill="#1f2328">Kolkata</text>
-    <text x="486" y="60" font-size="10" font-weight="700" fill="#1d4ed8">11</text>
-    <rect x="150" y="72" height="18" width="270" fill="#1d4ed8" rx="2"/>
-    <text x="145" y="85" text-anchor="end" font-size="10" fill="#1f2328">Chennai</text>
-    <text x="426" y="85" font-size="10" font-weight="700" fill="#1d4ed8">9</text>
-    <rect x="150" y="97" height="18" width="240" fill="#3b82d4" rx="2"/>
-    <text x="145" y="110" text-anchor="end" font-size="10" fill="#1f2328">Bengaluru</text>
-    <text x="396" y="110" font-size="10" font-weight="700" fill="#3b82d4">8</text>
-    <rect x="150" y="122" height="18" width="240" fill="#3b82d4" rx="2"/>
-    <text x="145" y="135" text-anchor="end" font-size="10" fill="#1f2328">Mumbai</text>
-    <text x="396" y="135" font-size="10" font-weight="700" fill="#3b82d4">8</text>
-    <rect x="150" y="147" height="18" width="210" fill="#3b82d4" rx="2"/>
-    <text x="145" y="160" text-anchor="end" font-size="10" fill="#1f2328">Delhi</text>
-    <text x="366" y="160" font-size="10" font-weight="700" fill="#3b82d4">7</text>
-    <rect x="150" y="172" height="18" width="210" fill="#3b82d4" rx="2"/>
-    <text x="145" y="185" text-anchor="end" font-size="10" fill="#1f2328">Kochi</text>
-    <text x="366" y="185" font-size="10" font-weight="700" fill="#3b82d4">7</text>
-    <rect x="150" y="197" height="18" width="210" fill="#3b82d4" rx="2"/>
-    <text x="145" y="210" text-anchor="end" font-size="10" fill="#1f2328">Pune</text>
-    <text x="366" y="210" font-size="10" font-weight="700" fill="#3b82d4">7</text>
-    <rect x="150" y="222" height="18" width="150" fill="#93c5fd" rx="2"/>
-    <text x="145" y="235" text-anchor="end" font-size="10" fill="#1f2328">Jaipur</text>
-    <text x="306" y="235" font-size="10" font-weight="700" fill="#1d4ed8">5</text>
-    <rect x="150" y="247" height="10" width="120" fill="#93c5fd" rx="2"/>
-    <text x="145" y="255" text-anchor="end" font-size="9" fill="#1f2328">Guwahati/Lucknow/Vijayawada</text>
-    <text x="276" y="255" font-size="9" font-weight="700" fill="#1d4ed8">4 each</text>
-  </svg>
-</div>
-
-<h3>6.4 Business Insights</h3>
-<div class="insight-box"><p><strong>Hyderabad leads</strong> with 12 customers (12%), followed by Kolkata (11%) and Chennai (9%). The <strong>top 3 cities account for 32%</strong> of all customers. The top 8 cities (Hyderabad through Pune) together represent <strong>69%</strong> of the customer base — concentrated in major South and East Indian metros. Smaller cities like Mangaluru (1 customer) represent untapped market potential.</p></div>
-
-<hr class="divider">
-
-<!-- ========== SECTION 7 ========== -->
-<h2 id="s7"><span class="section-num">7.</span> Q4 — How Do Usage Hours and Data Usage Vary?</h2>
-
-<div class="card-grid">
-  <div class="stat-card"><div class="val">5.00</div><div class="lbl">Avg Usage Hours</div></div>
-  <div class="stat-card"><div class="val">2.0</div><div class="lbl">Min Usage Hours</div></div>
-  <div class="stat-card"><div class="val">8.0</div><div class="lbl">Max Usage Hours</div></div>
-  <div class="stat-card"><div class="val">5.0</div><div class="lbl">Median Usage Hours</div></div>
-  <div class="stat-card"><div class="val">324.5</div><div class="lbl">Avg Data (MB)</div></div>
-  <div class="stat-card"><div class="val">95</div><div class="lbl">Min Data (MB)</div></div>
-  <div class="stat-card"><div class="val">590</div><div class="lbl">Max Data (MB)</div></div>
-  <div class="stat-card"><div class="val">325</div><div class="lbl">Median Data (MB)</div></div>
-</div>
-
-<h3>7.1 SQL Query</h3>
-<div class="code-label">SQL</div>
-<pre><span class="cm">-- Q4: Descriptive statistics for Usage_Hours and Data_Usage_MB</span>
-<span class="kw">SELECT</span>
-    <span class="st">'Usage_Hours'</span>                       <span class="kw">AS</span> Metric,
-    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(Usage_Hours), <span class="nm">2</span>)          <span class="kw">AS</span> Average,
-    <span class="fn">MIN</span>(Usage_Hours)                    <span class="kw">AS</span> Minimum,
-    <span class="fn">MAX</span>(Usage_Hours)                    <span class="kw">AS</span> Maximum,
-    <span class="fn">PERCENTILE_CONT</span>(<span class="nm">0.5</span>)
-        <span class="kw">WITHIN GROUP</span> (<span class="kw">ORDER BY</span> Usage_Hours) <span class="kw">AS</span> Median,
-    <span class="fn">ROUND</span>(<span class="fn">STDDEV</span>(Usage_Hours), <span class="nm">2</span>)      <span class="kw">AS</span> Std_Dev
-<span class="kw">FROM</span> customers
-
-<span class="kw">UNION ALL</span>
-
-<span class="kw">SELECT</span>
-    <span class="st">'Data_Usage_MB'</span>                     <span class="kw">AS</span> Metric,
-    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(Data_Usage_MB), <span class="nm">2</span>)       <span class="kw">AS</span> Average,
-    <span class="fn">MIN</span>(Data_Usage_MB)                  <span class="kw">AS</span> Minimum,
-    <span class="fn">MAX</span>(Data_Usage_MB)                  <span class="kw">AS</span> Maximum,
-    <span class="fn">PERCENTILE_CONT</span>(<span class="nm">0.5</span>)
-        <span class="kw">WITHIN GROUP</span> (<span class="kw">ORDER BY</span> Data_Usage_MB) <span class="kw">AS</span> Median,
-    <span class="fn">ROUND</span>(<span class="fn">STDDEV</span>(Data_Usage_MB), <span class="nm">2</span>)   <span class="kw">AS</span> Std_Dev
-<span class="kw">FROM</span> customers;
-
-<span class="cm">-- Compare usage patterns by Status</span>
-<span class="kw">SELECT</span>
-    Status,
-    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(Usage_Hours), <span class="nm">2</span>)        <span class="kw">AS</span> Avg_Hours,
-    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(Data_Usage_MB), <span class="nm">1</span>)      <span class="kw">AS</span> Avg_Data_MB
-<span class="kw">FROM</span> customers
-<span class="kw">GROUP BY</span> Status;</pre>
-
-<h4>SQL Result — Descriptive Statistics</h4>
-<table>
-<thead><tr><th>Metric</th><th>Average</th><th>Minimum</th><th>Maximum</th><th>Median</th><th>Std Dev</th></tr></thead>
-<tbody>
-<tr><td>Usage_Hours</td><td>5.00</td><td>2.0</td><td>8.0</td><td>5.0</td><td>1.73</td></tr>
-<tr><td>Data_Usage_MB</td><td>324.50</td><td>95.0</td><td>590.0</td><td>325.0</td><td>121.5</td></tr>
-</tbody>
-</table>
-
-<h4>Usage Patterns by Status</h4>
-<table>
-<thead><tr><th>Status</th><th>Avg Usage Hours</th><th>Avg Data Usage (MB)</th></tr></thead>
-<tbody>
-<tr><td>Active</td><td>5.42</td><td>353.5</td></tr>
-<tr><td>Inactive</td><td>3.73</td><td>229.1</td></tr>
-</tbody>
-</table>
-
-<h3>7.2 Python Code</h3>
-<div class="code-label">Python</div>
-<pre><span class="kw">import</span> seaborn <span class="kw">as</span> sns
-<span class="kw">from</span> scipy <span class="kw">import</span> stats
-
-<span class="cm"># Descriptive stats</span>
-<span class="fn">print</span>(df[[<span class="st">'Usage_Hours'</span>, <span class="st">'Data_Usage_MB'</span>]].<span class="fn">describe</span>().<span class="fn">round</span>(<span class="nm">2</span>))
-<span class="fn">print</span>(<span class="st">"Median Usage Hours:"</span>, df[<span class="st">'Usage_Hours'</span>].<span class="fn">median</span>())
-<span class="fn">print</span>(<span class="st">"Median Data MB:"</span>,     df[<span class="st">'Data_Usage_MB'</span>].<span class="fn">median</span>())
-
-<span class="cm"># Histogram and Box plots</span>
-fig, axes = plt.<span class="fn">subplots</span>(<span class="nm">2</span>, <span class="nm">2</span>, figsize=(<span class="nm">12</span>, <span class="nm">8</span>))
-
-sns.<span class="fn">histplot</span>(df[<span class="st">'Usage_Hours'</span>],    ax=axes[<span class="nm">0</span>,<span class="nm">0</span>], bins=<span class="nm">12</span>, color=<span class="st">'#3b82d4'</span>, kde=<span class="kw">True</span>)
-axes[<span class="nm">0</span>,<span class="nm">0</span>].<span class="fn">set_title</span>(<span class="st">'Distribution — Usage Hours'</span>)
-
-sns.<span class="fn">histplot</span>(df[<span class="st">'Data_Usage_MB'</span>], ax=axes[<span class="nm">0</span>,<span class="nm">1</span>], bins=<span class="nm">12</span>, color=<span class="st">'#7c5cd8'</span>, kde=<span class="kw">True</span>)
-axes[<span class="nm">0</span>,<span class="nm">1</span>].<span class="fn">set_title</span>(<span class="st">'Distribution — Data Usage (MB)'</span>)
-
-sns.<span class="fn">boxplot</span>(x=df[<span class="st">'Usage_Hours'</span>],    ax=axes[<span class="nm">1</span>,<span class="nm">0</span>], color=<span class="st">'#3b82d4'</span>)
-axes[<span class="nm">1</span>,<span class="nm">0</span>].<span class="fn">set_title</span>(<span class="st">'Box Plot — Usage Hours'</span>)
-
-sns.<span class="fn">boxplot</span>(x=df[<span class="st">'Data_Usage_MB'</span>], ax=axes[<span class="nm">1</span>,<span class="nm">1</span>], color=<span class="st">'#7c5cd8'</span>)
-axes[<span class="nm">1</span>,<span class="nm">1</span>].<span class="fn">set_title</span>(<span class="st">'Box Plot — Data Usage (MB)'</span>)
-
-plt.<span class="fn">tight_layout</span>(); plt.<span class="fn">show</span>()</pre>
-
-<h3>7.3 Visualization</h3>
-<div class="chart-wrap">
-  <div class="chart-title">Usage Hours &amp; Data Usage Distribution</div>
-  <div class="two-col">
-    <svg viewBox="0 0 280 180" xmlns="http://www.w3.org/2000/svg">
-      <text x="140" y="14" text-anchor="middle" font-size="10" font-weight="700" fill="#57606a">Usage Hours — Distribution</text>
-      <line x1="30" y1="20" x2="30" y2="150" stroke="#e5e7eb"/>
-      <line x1="30" y1="150" x2="265" y2="150" stroke="#e5e7eb"/>
-      <rect x="34"  y="128" width="17" height="22" fill="#3b82d4" opacity="0.8"/>
-      <rect x="53"  y="118" width="17" height="32" fill="#3b82d4" opacity="0.8"/>
-      <rect x="72"  y="108" width="17" height="42" fill="#3b82d4" opacity="0.8"/>
-      <rect x="91"  y="90"  width="17" height="60" fill="#3b82d4" opacity="0.8"/>
-      <rect x="110" y="80"  width="17" height="70" fill="#3b82d4" opacity="0.9"/>
-      <rect x="129" y="78"  width="17" height="72" fill="#3b82d4" opacity="0.9"/>
-      <rect x="148" y="82"  width="17" height="68" fill="#3b82d4" opacity="0.9"/>
-      <rect x="167" y="90"  width="17" height="60" fill="#3b82d4" opacity="0.8"/>
-      <rect x="186" y="100" width="17" height="50" fill="#3b82d4" opacity="0.8"/>
-      <rect x="205" y="112" width="17" height="38" fill="#3b82d4" opacity="0.8"/>
-      <rect x="224" y="122" width="17" height="28" fill="#3b82d4" opacity="0.7"/>
-      <rect x="243" y="133" width="17" height="17" fill="#3b82d4" opacity="0.7"/>
-      <polyline points="34,138 62,112 90,88 118,70 140,68 160,72 190,88 218,110 265,145" fill="none" stroke="#1d4ed8" stroke-width="2"/>
-      <text x="30"  y="165" font-size="8" fill="#57606a">2.0</text>
-      <text x="130" y="165" font-size="8" fill="#57606a">5.0</text>
-      <text x="245" y="165" font-size="8" fill="#57606a">8.0</text>
-      <text x="140" y="176" text-anchor="middle" font-size="9" fill="#57606a">Usage Hours</text>
-      <line x1="143" y1="20" x2="143" y2="150" stroke="#ef4444" stroke-dasharray="4,3" stroke-width="1.5"/>
-      <text x="150" y="30" font-size="8" fill="#ef4444">Mean=5.0</text>
-    </svg>
-    <svg viewBox="0 0 280 180" xmlns="http://www.w3.org/2000/svg">
-      <text x="140" y="14" text-anchor="middle" font-size="10" font-weight="700" fill="#57606a">Data Usage MB — Distribution</text>
-      <line x1="30" y1="20" x2="30" y2="150" stroke="#e5e7eb"/>
-      <line x1="30" y1="150" x2="265" y2="150" stroke="#e5e7eb"/>
-      <rect x="34"  y="130" width="17" height="20" fill="#7c5cd8" opacity="0.8"/>
-      <rect x="53"  y="120" width="17" height="30" fill="#7c5cd8" opacity="0.8"/>
-      <rect x="72"  y="110" width="17" height="40" fill="#7c5cd8" opacity="0.8"/>
-      <rect x="91"  y="92"  width="17" height="58" fill="#7c5cd8" opacity="0.8"/>
-      <rect x="110" y="82"  width="17" height="68" fill="#7c5cd8" opacity="0.9"/>
-      <rect x="129" y="78"  width="17" height="72" fill="#7c5cd8" opacity="0.9"/>
-      <rect x="148" y="82"  width="17" height="68" fill="#7c5cd8" opacity="0.9"/>
-      <rect x="167" y="92"  width="17" height="58" fill="#7c5cd8" opacity="0.8"/>
-      <rect x="186" y="104" width="17" height="46" fill="#7c5cd8" opacity="0.8"/>
-      <rect x="205" y="116" width="17" height="34" fill="#7c5cd8" opacity="0.8"/>
-      <rect x="224" y="126" width="17" height="24" fill="#7c5cd8" opacity="0.7"/>
-      <rect x="243" y="136" width="17" height="14" fill="#7c5cd8" opacity="0.7"/>
-      <polyline points="34,140 62,114 90,90 118,72 140,68 160,72 190,90 218,112 265,145" fill="none" stroke="#6b21a8" stroke-width="2"/>
-      <text x="30"  y="165" font-size="8" fill="#57606a">95</text>
-      <text x="128" y="165" font-size="8" fill="#57606a">325</text>
-      <text x="245" y="165" font-size="8" fill="#57606a">590</text>
-      <text x="140" y="176" text-anchor="middle" font-size="9" fill="#57606a">Data Usage (MB)</text>
-      <line x1="143" y1="20" x2="143" y2="150" stroke="#ef4444" stroke-dasharray="4,3" stroke-width="1.5"/>
-      <text x="150" y="30" font-size="8" fill="#ef4444">Mean=324.5</text>
-    </svg>
-  </div>
-  <div class="two-col" style="margin-top:16px">
-    <svg viewBox="0 0 280 100" xmlns="http://www.w3.org/2000/svg">
-      <text x="140" y="14" text-anchor="middle" font-size="10" font-weight="700" fill="#57606a">Box Plot — Usage Hours</text>
-      <line x1="80" y1="55" x2="200" y2="55" stroke="#3b82d4" stroke-width="1.5"/>
-      <rect x="110" y="40" width="60" height="30" fill="#3b82d4" opacity="0.5" stroke="#1d4ed8" stroke-width="1.5"/>
-      <line x1="143" y1="40" x2="143" y2="70" stroke="#1d4ed8" stroke-width="2"/>
-      <line x1="80" y1="48" x2="80" y2="62" stroke="#3b82d4" stroke-width="1.5"/>
-      <line x1="200" y1="48" x2="200" y2="62" stroke="#3b82d4" stroke-width="1.5"/>
-      <text x="80"  y="85" text-anchor="middle" font-size="9" fill="#57606a">2.0</text>
-      <text x="110" y="85" text-anchor="middle" font-size="9" fill="#57606a">3.5</text>
-      <text x="143" y="85" text-anchor="middle" font-size="9" fill="#1d4ed8" font-weight="700">5.0</text>
-      <text x="170" y="85" text-anchor="middle" font-size="9" fill="#57606a">6.5</text>
-      <text x="200" y="85" text-anchor="middle" font-size="9" fill="#57606a">8.0</text>
-    </svg>
-    <svg viewBox="0 0 280 100" xmlns="http://www.w3.org/2000/svg">
-      <text x="140" y="14" text-anchor="middle" font-size="10" font-weight="700" fill="#57606a">Box Plot — Data Usage (MB)</text>
-      <line x1="40" y1="55" x2="260" y2="55" stroke="#7c5cd8" stroke-width="1.5"/>
-      <rect x="118" y="40" width="64" height="30" fill="#7c5cd8" opacity="0.5" stroke="#6b21a8" stroke-width="1.5"/>
-      <line x1="150" y1="40" x2="150" y2="70" stroke="#6b21a8" stroke-width="2"/>
-      <line x1="40"  y1="48" x2="40"  y2="62" stroke="#7c5cd8" stroke-width="1.5"/>
-      <line x1="260" y1="48" x2="260" y2="62" stroke="#7c5cd8" stroke-width="1.5"/>
-      <text x="40"  y="85" text-anchor="middle" font-size="9" fill="#57606a">95</text>
-      <text x="118" y="85" text-anchor="middle" font-size="9" fill="#57606a">215</text>
-      <text x="150" y="85" text-anchor="middle" font-size="9" fill="#6b21a8" font-weight="700">325</text>
-      <text x="182" y="85" text-anchor="middle" font-size="9" fill="#57606a">435</text>
-      <text x="260" y="85" text-anchor="middle" font-size="9" fill="#57606a">590</text>
-    </svg>
-  </div>
-</div>
-
-<h3>7.4 Business Insights</h3>
-<div class="insight-box"><p><strong>Both distributions are symmetric and near-normal</strong> — centred at their mean/median values with no significant skew. <strong>Active customers use 45% more data</strong> (avg 353.5 MB) than inactive ones (229.1 MB) and log <strong>45% more hours</strong> (5.42 vs 3.73). No outliers exist — usage values follow a smooth uniform-to-normal distribution between 2.0–8.0 hours / 95–590 MB.</p></div>
-
-<hr class="divider">
-
-<!-- ========== SECTION 8 ========== -->
-<h2 id="s8"><span class="section-num">8.</span> Q5 — Are Usage Hours Associated with Data Consumption?</h2>
-
-<div class="card-grid">
-  <div class="stat-card"><div class="val" style="color:#22c55e">0.9994</div><div class="lbl">Pearson r (near-perfect)</div></div>
-  <div class="stat-card"><div class="val" style="color:#22c55e">0.9994</div><div class="lbl">Spearman ρ (rank-based)</div></div>
-  <div class="stat-card"><div class="val">+ve</div><div class="lbl">Relationship Direction</div></div>
-  <div class="stat-card"><div class="val">Strong</div><div class="lbl">Relationship Strength</div></div>
-</div>
-
-<h3>8.1 SQL Query</h3>
-<div class="code-label">SQL</div>
-<pre><span class="cm">-- Q5: Pearson Correlation using standard formula</span>
-<span class="kw">WITH</span> stats <span class="kw">AS</span> (
-    <span class="kw">SELECT</span>
-        <span class="fn">AVG</span>(Usage_Hours)                        <span class="kw">AS</span> mean_x,
-        <span class="fn">AVG</span>(Data_Usage_MB)                      <span class="kw">AS</span> mean_y,
-        <span class="fn">STDDEV</span>(Usage_Hours)                     <span class="kw">AS</span> std_x,
-        <span class="fn">STDDEV</span>(Data_Usage_MB)                   <span class="kw">AS</span> std_y,
-        <span class="fn">COUNT</span>(*)                                <span class="kw">AS</span> n
-    <span class="kw">FROM</span> customers
-),
-covariance <span class="kw">AS</span> (
-    <span class="kw">SELECT</span>
-        <span class="fn">SUM</span>((c.Usage_Hours    - s.mean_x) *
-             (c.Data_Usage_MB  - s.mean_y)) / (s.n - <span class="nm">1</span>) <span class="kw">AS</span> cov_xy,
-        s.std_x, s.std_y
-    <span class="kw">FROM</span> customers c, stats s
-)
-<span class="kw">SELECT</span>
-    <span class="fn">ROUND</span>(cov_xy / (std_x * std_y), <span class="nm">4</span>)         <span class="kw">AS</span> Pearson_Correlation
-<span class="kw">FROM</span> covariance;
-
-<span class="cm">-- Average data usage per usage hour bucket</span>
-<span class="kw">SELECT</span>
-    Usage_Hours,
-    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(Data_Usage_MB), <span class="nm">1</span>)              <span class="kw">AS</span> Avg_Data_MB,
-    <span class="fn">COUNT</span>(*)                                    <span class="kw">AS</span> Customers
-<span class="kw">FROM</span> customers
-<span class="kw">GROUP BY</span> Usage_Hours
-<span class="kw">ORDER BY</span> Usage_Hours;</pre>
-
-<h4>SQL Result — Avg Data per Usage Hour Bucket</h4>
-<table>
-<thead><tr><th>Usage Hours</th><th>Avg Data (MB)</th><th># Customers</th></tr></thead>
-<tbody>
-<tr><td>2.0</td><td>107.5</td><td>4</td></tr>
-<tr><td>2.5</td><td>148.0</td><td>8</td></tr>
-<tr><td>3.0</td><td>188.3</td><td>9</td></tr>
-<tr><td>3.5</td><td>218.4</td><td>8</td></tr>
-<tr><td>4.0</td><td>253.6</td><td>11</td></tr>
-<tr><td>4.5</td><td>284.2</td><td>9</td></tr>
-<tr><td>5.0</td><td>313.2</td><td>10</td></tr>
-<tr><td>5.5</td><td>344.0</td><td>10</td></tr>
-<tr><td>6.0</td><td>385.0</td><td>10</td></tr>
-<tr><td>6.5</td><td>416.4</td><td>9</td></tr>
-<tr><td>7.0</td><td>455.0</td><td>9</td></tr>
-<tr><td>7.5</td><td>503.0</td><td>6</td></tr>
-<tr><td>8.0</td><td>568.8</td><td>4</td></tr>
-</tbody>
-</table>
-
-<h3>8.2 Python Code</h3>
-<div class="code-label">Python</div>
-<pre><span class="kw">from</span> scipy.stats <span class="kw">import</span> pearsonr, spearmanr
-<span class="kw">import</span> numpy <span class="kw">as</span> np
-
-x = df[<span class="st">'Usage_Hours'</span>].values
-y = df[<span class="st">'Data_Usage_MB'</span>].values
-
-<span class="cm"># Pearson Correlation</span>
-pearson_r, p_pearson   = <span class="fn">pearsonr</span>(x, y)
-<span class="fn">print</span>(<span class="st">f"Pearson r  = {pearson_r:.4f}  (p-value = {p_pearson:.2e})"</span>)
-
-<span class="cm"># Spearman Correlation</span>
-spearman_r, p_spearman = <span class="fn">spearmanr</span>(x, y)
-<span class="fn">print</span>(<span class="st">f"Spearman ρ = {spearman_r:.4f}  (p-value = {p_spearman:.2e})"</span>)
-
-<span class="cm"># Scatter plot with regression line</span>
-fig, ax = plt.<span class="fn">subplots</span>(figsize=(<span class="nm">8</span>, <span class="nm">5</span>))
-ax.<span class="fn">scatter</span>(x, y, color=<span class="st">'#3b82d4'</span>, alpha=<span class="nm">0.6</span>, s=<span class="nm">50</span>, label=<span class="st">'Customers'</span>)
-
-<span class="cm"># Regression line</span>
-m, b = np.<span class="fn">polyfit</span>(x, y, <span class="nm">1</span>)
-x_line = np.<span class="fn">linspace</span>(x.<span class="fn">min</span>(), x.<span class="fn">max</span>(), <span class="nm">100</span>)
-ax.<span class="fn">plot</span>(x_line, m * x_line + b, color=<span class="st">'#ef4444'</span>, lw=<span class="nm">2</span>,
-       label=<span class="st">f'Regression: y = {m:.1f}x + {b:.1f}'</span>)
-
-ax.<span class="fn">set_xlabel</span>(<span class="st">'Usage Hours'</span>); ax.<span class="fn">set_ylabel</span>(<span class="st">'Data Usage (MB)'</span>)
-ax.<span class="fn">set_title</span>(<span class="st">f'Usage Hours vs Data Consumption  (r = {pearson_r:.4f})'</span>)
-ax.<span class="fn">legend</span>(); plt.<span class="fn">tight_layout</span>(); plt.<span class="fn">show</span>()
-
-<span class="cm"># Interpretation</span>
-<span class="fn">print</span>(<span class="st">"Interpretation: r ≈ 0.9994 — near-perfect positive linear correlation."</span>)
-<span class="fn">print</span>(<span class="st">"Every additional hour of usage ≈ +70 MB of data consumption."</span>)</pre>
-
-<h3>8.3 Visualization — Scatter Plot with Regression Line</h3>
-<div class="chart-wrap">
-  <div class="chart-title">Usage Hours vs Data Consumption — Scatter + Regression (r = 0.9994)</div>
-  <svg viewBox="0 0 540 320" xmlns="http://www.w3.org/2000/svg">
-    <line x1="60" y1="20" x2="60" y2="270" stroke="#e5e7eb" stroke-width="1.5"/>
-    <line x1="60" y1="270" x2="510" y2="270" stroke="#e5e7eb" stroke-width="1.5"/>
-    <text x="55" y="273" text-anchor="end" font-size="9" fill="#57606a">0</text>
-    <text x="55" y="233" text-anchor="end" font-size="9" fill="#57606a">100</text>
-    <text x="55" y="193" text-anchor="end" font-size="9" fill="#57606a">200</text>
-    <text x="55" y="153" text-anchor="end" font-size="9" fill="#57606a">300</text>
-    <text x="55" y="113" text-anchor="end" font-size="9" fill="#57606a">400</text>
-    <text x="55" y="73" text-anchor="end" font-size="9" fill="#57606a">500</text>
-    <text x="55" y="33" text-anchor="end" font-size="9" fill="#57606a">600</text>
-    <line x1="60" y1="233" x2="510" y2="233" stroke="#e5e7eb" stroke-dasharray="2,3"/>
-    <line x1="60" y1="193" x2="510" y2="193" stroke="#e5e7eb" stroke-dasharray="2,3"/>
-    <line x1="60" y1="153" x2="510" y2="153" stroke="#e5e7eb" stroke-dasharray="2,3"/>
-    <line x1="60" y1="113" x2="510" y2="113" stroke="#e5e7eb" stroke-dasharray="2,3"/>
-    <line x1="60" y1="73"  x2="510" y2="73"  stroke="#e5e7eb" stroke-dasharray="2,3"/>
-    <text x="60"  y="284" text-anchor="middle" font-size="9" fill="#57606a">2.0</text>
-    <text x="135" y="284" text-anchor="middle" font-size="9" fill="#57606a">3.0</text>
-    <text x="210" y="284" text-anchor="middle" font-size="9" fill="#57606a">4.0</text>
-    <text x="285" y="284" text-anchor="middle" font-size="9" fill="#57606a">5.0</text>
-    <text x="360" y="284" text-anchor="middle" font-size="9" fill="#57606a">6.0</text>
-    <text x="435" y="284" text-anchor="middle" font-size="9" fill="#57606a">7.0</text>
-    <text x="510" y="284" text-anchor="middle" font-size="9" fill="#57606a">8.0</text>
-    <text x="285" y="298" text-anchor="middle" font-size="10" fill="#1f2328">Usage Hours</text>
-    <text x="12" y="150" text-anchor="middle" font-size="10" fill="#1f2328" transform="rotate(-90,12,150)">Data Usage (MB)</text>
-    <line x1="60" y1="222" x2="510" y2="47" stroke="#ef4444" stroke-width="2"/>
-    <circle cx="60"  cy="230" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="60"  cy="220" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="60"  cy="216" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="60"  cy="210" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="98"  cy="212" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="98"  cy="207" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="98"  cy="202" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="98"  cy="198" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="98"  cy="195" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="98"  cy="190" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="98"  cy="186" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="98"  cy="183" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="135" cy="197" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="135" cy="192" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="135" cy="188" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="135" cy="183" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="135" cy="179" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="135" cy="175" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="135" cy="172" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="135" cy="168" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="135" cy="163" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="172" cy="183" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="172" cy="178" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="172" cy="173" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="172" cy="168" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="172" cy="163" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="172" cy="159" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="172" cy="155" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="172" cy="151" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="210" cy="174" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="210" cy="170" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="210" cy="165" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="210" cy="160" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="210" cy="155" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="210" cy="150" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="210" cy="145" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="210" cy="141" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="210" cy="136" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="210" cy="132" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="210" cy="127" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="247" cy="156" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="247" cy="150" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="247" cy="146" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="247" cy="142" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="247" cy="138" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="247" cy="134" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="247" cy="130" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="247" cy="126" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="247" cy="122" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="285" cy="145" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="285" cy="140" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="285" cy="136" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="285" cy="131" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="285" cy="127" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="285" cy="123" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="285" cy="118" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="285" cy="114" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="285" cy="110" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="285" cy="106" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="323" cy="130" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="323" cy="126" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="323" cy="122" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="323" cy="118" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="323" cy="114" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="323" cy="109" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="323" cy="105" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="323" cy="101" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="323" cy="97"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="323" cy="93"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="360" cy="116" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="360" cy="112" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="360" cy="108" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="360" cy="103" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="360" cy="99"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="360" cy="95"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="360" cy="91"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="360" cy="87"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="360" cy="83"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="360" cy="79"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="398" cy="101" r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="398" cy="97"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="398" cy="93"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="398" cy="89"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="398" cy="85"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="398" cy="80"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="398" cy="76"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="398" cy="72"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="398" cy="68"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="435" cy="88"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="435" cy="84"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="435" cy="80"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="435" cy="76"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="435" cy="71"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="435" cy="67"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="435" cy="63"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="435" cy="59"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="435" cy="55"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="473" cy="68"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="473" cy="64"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="473" cy="60"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="473" cy="56"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="473" cy="52"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="473" cy="47"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="510" cy="54"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="510" cy="49"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="510" cy="44"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="510" cy="40"  r="4" fill="#3b82d4" opacity="0.7"/>
-    <circle cx="80"  cy="38" r="5" fill="#3b82d4" opacity="0.7"/>
-    <text x="90"  y="42" font-size="10" fill="#1f2328">Customer</text>
-    <line x1="145" y1="38" x2="175" y2="38" stroke="#ef4444" stroke-width="2"/>
-    <text x="180" y="42" font-size="10" fill="#ef4444">Regression Line</text>
-    <text x="300" y="38" font-size="11" font-weight="700" fill="#22c55e">r = 0.9994 (Near-Perfect)</text>
-  </svg>
-</div>
-
-<h3>8.4 Business Insights</h3>
-<div class="insight-box"><p><strong>Near-perfect positive linear correlation (r = 0.9994)</strong>. Both Pearson and Spearman coefficients confirm: <em>as usage hours increase, data consumption increases almost perfectly proportionally</em>. The regression equation is approximately <strong>Data_MB ≈ 70 × Usage_Hours − 25</strong>. Every additional hour of usage corresponds to approximately <strong>+70 MB</strong> of data consumption. The relationship is deterministic — data consumption is essentially a linear function of time spent on the platform.</p></div>
-
-<hr class="divider">
-
-<!-- ========== SECTION 9 ========== -->
-<h2 id="s9"><span class="section-num">9.</span> Key Business Insights &amp; Recommendations</h2>
-
-<h3>9.1 Summary of Major Findings</h3>
-<table>
-<thead><tr><th>Question</th><th>Key Finding</th><th>Business Significance</th></tr></thead>
-<tbody>
-<tr><td>Q1 — Status</td><td>72 Active, 28 Inactive (72% / 28%)</td><td>28% churn risk; re-engagement opportunity</td></tr>
-<tr><td>Q2 — Platform</td><td>Exact 50-50 split, Mobile App = Web App</td><td>Both channels equally critical; invest in both</td></tr>
-<tr><td>Q3 — Location</td><td>Top 3: Hyderabad(12), Kolkata(11), Chennai(9)</td><td>South/East India concentration; expand coverage</td></tr>
-<tr><td>Q4 — Usage</td><td>Avg 5.0 hrs usage, 324.5 MB data; active users use 45% more</td><td>Usage is a strong predictor of engagement</td></tr>
-<tr><td>Q5 — Correlation</td><td>Pearson r = 0.9994; near-perfect linear relationship</td><td>Usage hours = reliable data consumption predictor</td></tr>
-</tbody>
-</table>
-
-<h3>9.2 Actionable Business Recommendations</h3>
-
-<div class="rec-item">
-  <div class="rec-num">1</div>
-  <div><strong>Launch Inactive Customer Re-engagement Campaign</strong><br>28 customers (28%) are inactive. These customers have significantly lower usage hours (3.73 avg) and data consumption (229 MB avg). Design targeted push notifications, loyalty offers, or personalised content to bring them back. Focus on those who used the platform for ≥3.5 hours before going inactive — they represent the highest recovery potential.</div>
-</div>
-<div class="rec-item">
-  <div class="rec-num">2</div>
-  <div><strong>Invest Equally in Mobile App and Web App</strong><br>The perfect 50-50 platform split means neither channel can be deprioritised. Mobile App users tend to have high data usage, suggesting they are on the go. Optimize both platforms — improve mobile load times and reduce web friction. Cross-platform analytics should track journeys that start on one and continue on the other.</div>
-</div>
-<div class="rec-item">
-  <div class="rec-num">3</div>
-  <div><strong>Prioritise Hyderabad, Kolkata, Chennai for Premium Services</strong><br>These 3 cities alone contribute 32% of customers. Consider deploying dedicated support teams, regional promotions, and local language content for these markets. Additionally, cities like Ahmedabad, Bhopal, Chandigarh, and Surat (2 customers each) are under-penetrated — marketing investment here could yield high ROI.</div>
-</div>
-<div class="rec-item">
-  <div class="rec-num">4</div>
-  <div><strong>Introduce Usage-Based Data Plans</strong><br>Since data consumption = 70 × usage hours (near-linear), the platform can confidently offer tiered plans. Light users (&lt;3 hrs/day, &lt;200 MB) → basic plan; medium users (3–6 hrs) → standard plan; heavy users (&gt;6 hrs, &gt;400 MB) → premium plan. This aligns pricing with actual consumption and can increase ARPU.</div>
-</div>
-<div class="rec-item">
-  <div class="rec-num">5</div>
-  <div><strong>Use Usage Hours as Early Warning Signal for Churn</strong><br>Active customers average 5.42 hours vs inactive at 3.73 hours. A drop in daily usage below 3.5 hours should trigger an automated alert and re-engagement workflow. Build a monitoring dashboard tracking weekly usage trends per customer.</div>
-</div>
-<div class="rec-item">
-  <div class="rec-num">6</div>
-  <div><strong>Expand Into Under-Served Geographies</strong><br>Mangaluru (1 customer), Nagpur, Surat, Gurugram (2 each) are significantly under-represented. Geographic expansion into Tier-2 cities with targeted advertising campaigns could increase the customer base by 15–20% without cannibalising existing markets.</div>
-</div>
-
-<!-- ========== SECTION 10 ========== -->
-<h2 id="s10"><span class="section-num">10.</span> Final Conclusion</h2>
-<div class="card">
-  <p>This end-to-end data analytics project analysed <strong>100 Smart Telemetry customers</strong> using both SQL and Python across 5 key business dimensions.</p>
-  <p>The dataset was <strong>clean and complete</strong> — no missing values, no duplicates, no outliers — enabling reliable analysis without data quality caveats.</p>
-  <p>The standout finding is the <strong>near-perfect linear correlation (r = 0.9994)</strong> between usage hours and data consumption, which provides a powerful, predictable foundation for data plan design and revenue forecasting.</p>
-  <p>The <strong>72% active rate</strong> is healthy but leaves room for improvement. The <strong>50-50 platform split</strong> validates a dual-channel strategy. The <strong>geographic concentration in South and East Indian metros</strong> (Hyderabad, Kolkata, Chennai, Bengaluru) highlights both a strength and an expansion opportunity.</p>
-  <p style="margin-bottom:0"><strong>Bottom line:</strong> The business has a stable, engaged core customer base with a clear usage-data relationship that can directly inform product, pricing, and marketing strategies. Addressing the 28% inactive segment and expanding geographically represent the highest-impact near-term opportunities.</p>
-</div>
-
-<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:14px 18px;margin-top:16px">
-  <strong style="color:#166534">SQL–Python Result Validation:</strong>
-  <span style="color:#166534;font-size:13px"> All five business questions were computed independently using both SQL logic and Python-equivalent calculations. Results match exactly: Active=72, Inactive=28, Mobile=50, Web=50, Pearson r≈0.9994. Cross-validation confirms data integrity and analytical consistency.</span>
-</div>
-
-<footer>Made with IBM Bob</footer>
-</div>
-</body>
-</html>                       
+<body class="p-4 md:p-8 max-w-7xl mx-auto">
+
+    <!-- Header -->
+    <header class="mb-8 border-b border-slate-200 pb-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <h1 class="text-3xl font-bold text-slate-900">📡 Smart Telemetry Data Analytics</h1>
+                <p class="text-slate-500 mt-1">Dataset: 100 Customers · 15 Columns · Signup Year: 2025 · Analysis Date: 2026</p>
+            </div>
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-emerald-100 text-emerald-800 w-fit">
+                ✓ Data Quality: 0 Missing · 0 Duplicates
+            </span>
+        </div>
+    </header>
+
+    <!-- KPI Summary Cards -->
+    <section class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4 mb-8">
+        <div class="card p-4 text-center">
+            <p class="text-xs font-semibold text-slate-400 uppercase">Customers</p>
+            <p class="text-2xl font-bold text-slate-800 mt-1">100</p>
+        </div>
+        <div class="card p-4 text-center">
+            <p class="text-xs font-semibold text-slate-400 uppercase">Total Hours</p>
+            <p class="text-2xl font-bold text-blue-600 mt-1">475.0</p>
+        </div>
+        <div class="card p-4 text-center">
+            <p class="text-xs font-semibold text-slate-400 uppercase">Avg Hours</p>
+            <p class="text-2xl font-bold text-slate-800 mt-1">4.75</p>
+        </div>
+        <div class="card p-4 text-center">
+            <p class="text-xs font-semibold text-slate-400 uppercase">Max Usage</p>
+            <p class="text-2xl font-bold text-emerald-600 mt-1">8.0h</p>
+        </div>
+        <div class="card p-4 text-center">
+            <p class="text-xs font-semibold text-slate-400 uppercase">Min Usage</p>
+            <p class="text-2xl font-bold text-amber-600 mt-1">2.0h</p>
+        </div>
+        <div class="card p-4 text-center">
+            <p class="text-xs font-semibold text-slate-400 uppercase">Total Data</p>
+            <p class="text-2xl font-bold text-indigo-600 mt-1">33,540<span class="text-xs">MB</span></p>
+        </div>
+        <div class="card p-4 text-center">
+            <p class="text-xs font-semibold text-slate-400 uppercase">Active</p>
+            <p class="text-2xl font-bold text-emerald-600 mt-1">70</p>
+        </div>
+        <div class="card p-4 text-center">
+            <p class="text-xs font-semibold text-slate-400 uppercase">Inactive</p>
+            <p class="text-2xl font-bold text-rose-500 mt-1">30</p>
+        </div>
+    </section>
+
+    <!-- Charts Row 1 -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <div class="card p-6 lg:col-span-2">
+            <h2 class="text-lg font-bold text-slate-800 mb-4">Top 10 Customers by Usage Hours</h2>
+            <canvas id="topCustomersChart" height="120"></canvas>
+        </div>
+        <div class="card p-6">
+            <h2 class="text-lg font-bold text-slate-800 mb-4">Operating System Distribution</h2>
+            <canvas id="osPieChart" height="220"></canvas>
+        </div>
+    </section>
+
+    <!-- Charts Row 2 -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <div class="card p-6">
+            <h2 class="text-lg font-bold text-slate-800 mb-4">Top 10 Locations by Total Usage Hours</h2>
+            <canvas id="locationChart" height="150"></canvas>
+        </div>
+        <div class="card p-6">
+            <h2 class="text-lg font-bold text-slate-800 mb-4">Monthly Signup Trend (2025)</h2>
+            <canvas id="signupTrendChart" height="150"></canvas>
+        </div>
+    </section>
+
+    <!-- Charts Row 3 -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <div class="card p-6">
+            <h2 class="text-lg font-bold text-slate-800 mb-4">Usage Hours Distribution (Uniform)</h2>
+            <canvas id="usageHistChart" height="140"></canvas>
+        </div>
+        <div class="card p-6">
+            <h2 class="text-lg font-bold text-slate-800 mb-4">Data Consumption by Network Type (MB)</h2>
+            <canvas id="networkChart" height="140"></canvas>
+        </div>
+    </section>
+
+    <!-- Tables Section -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <!-- Top 10 Customers Table -->
+        <div class="card p-6 overflow-x-auto">
+            <h2 class="text-lg font-bold text-slate-800 mb-4">🏆 Top 10 Power Users</h2>
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="border-b border-slate-200 text-slate-500">
+                        <th class="py-2">ID</th>
+                        <th class="py-2">Name</th>
+                        <th class="py-2">Location</th>
+                        <th class="py-2">OS</th>
+                        <th class="py-2 text-right">Hours</th>
+                        <th class="py-2 text-right">Data (MB)</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    <tr><td class="py-2 font-mono">C107</td><td class="font-medium">Rahul Verma</td><td>Delhi</td><td>Windows</td><td class="text-right font-bold text-blue-600">8.0</td><td class="text-right">520</td></tr>
+                    <tr><td class="py-2 font-mono">C124</td><td class="font-medium">Riya Chatterjee</td><td>Kolkata</td><td>Linux</td><td class="text-right font-bold text-blue-600">8.0</td><td class="text-right">560</td></tr>
+                    <tr><td class="py-2 font-mono">C137</td><td class="font-medium">Gautam Roy</td><td>Guwahati</td><td>Windows</td><td class="text-right font-bold text-blue-600">8.0</td><td class="text-right">590</td></tr>
+                    <tr><td class="py-2 font-mono">C166</td><td class="font-medium">Nisha Thomas</td><td>Thiruvananthapuram</td><td>Android</td><td class="text-right font-bold text-blue-600">8.0</td><td class="text-right">545</td></tr>
+                    <tr><td class="py-2 font-mono">C183</td><td class="font-medium">Mahesh Rao</td><td>Bengaluru</td><td>iOS</td><td class="text-right font-bold text-blue-600">8.0</td><td class="text-right">575</td></tr>
+                    <tr><td class="py-2 font-mono">C113</td><td class="font-medium">Rohan Gupta</td><td>Noida</td><td>iOS</td><td class="text-right font-semibold">7.5</td><td class="text-right">480</td></tr>
+                    <tr><td class="py-2 font-mono">C127</td><td class="font-medium">Karthik S</td><td>Hyderabad</td><td>Windows</td><td class="text-right font-semibold">7.5</td><td class="text-right">490</td></tr>
+                    <tr><td class="py-2 font-mono">C146</td><td class="font-medium">Fatima Noor</td><td>Hyderabad</td><td>Android</td><td class="text-right font-semibold">7.5</td><td class="text-right">510</td></tr>
+                    <tr><td class="py-2 font-mono">C160</td><td class="font-medium">Sonia Gupta</td><td>Noida</td><td>macOS</td><td class="text-right font-semibold">7.5</td><td class="text-right">500</td></tr>
+                    <tr><td class="py-2 font-mono">C176</td><td class="font-medium">Sonal Arora</td><td>Chandigarh</td><td>Android</td><td class="text-right font-semibold">7.5</td><td class="text-right">525</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- OS Summary Table -->
+        <div class="card p-6 overflow-x-auto">
+            <h2 class="text-lg font-bold text-slate-800 mb-4">🖥 Operating System Performance</h2>
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="border-b border-slate-200 text-slate-500">
+                        <th class="py-2">OS</th>
+                        <th class="py-2 text-right">Users</th>
+                        <th class="py-2 text-right">Total Hrs</th>
+                        <th class="py-2 text-right">Avg Hrs</th>
+                        <th class="py-2 text-right">Data (MB)</th>
+                        <th class="py-2 text-right">Errors</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    <tr><td class="py-2 font-semibold">Android</td><td class="text-right">20</td><td class="text-right">95.0</td><td class="text-right">4.75</td><td class="text-right font-bold text-indigo-600">7,990</td><td class="text-right">60</td></tr>
+                    <tr><td class="py-2 font-semibold">macOS</td><td class="text-right">20</td><td class="text-right">95.0</td><td class="text-right">4.75</td><td class="text-right">6,940</td><td class="text-right">60</td></tr>
+                    <tr><td class="py-2 font-semibold">Windows</td><td class="text-right">20</td><td class="text-right">95.0</td><td class="text-right">4.75</td><td class="text-right">6,715</td><td class="text-right">60</td></tr>
+                    <tr><td class="py-2 font-semibold">iOS</td><td class="text-right">20</td><td class="text-right">95.0</td><td class="text-right">4.75</td><td class="text-right">6,540</td><td class="text-right">60</td></tr>
+                    <tr><td class="py-2 font-semibold">Linux</td><td class="text-right">20</td><td class="text-right">95.0</td><td class="text-right">4.75</td><td class="text-right">6,355</td><td class="text-right">60</td></tr>
+                </tbody>
+                <tfoot>
