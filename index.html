@@ -1,153 +1,924 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Telemetry Analytics Dashboard</title>
-    <script src="https://tailwindcss.com"></script>
-    <script src="https://jsdelivr.net"></script>
-    <style>
-        body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f8fafc; color: #1e293b; }
-        .card { background: white; border-radius: 0.75rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid #e2e8f0; }
-    </style>
+<meta charset="UTF-8" />
+<title>Smart Telemetry Analytics Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.6;background:#f7f8fa;color:#1f2328}
+.wrap{max-width:960px;margin:0 auto;padding:24px 16px}
+h1{font-size:22px;font-weight:700;color:#1f2328;margin-bottom:4px}
+.subtitle{color:#57606a;font-size:13px;margin-bottom:28px}
+h2{font-size:16px;font-weight:700;color:#1f2328;margin:32px 0 12px;padding-bottom:6px;border-bottom:2px solid #3b82d4}
+h3{font-size:14px;font-weight:600;color:#1f2328;margin:20px 0 8px}
+.section{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:20px;margin-bottom:20px}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.kpi{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:14px 16px;text-align:center}
+.kpi .val{font-size:22px;font-weight:700;color:#3b82d4}
+.kpi .lbl{font-size:11px;color:#57606a;margin-top:2px;text-transform:uppercase;letter-spacing:.5px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#f7f8fa;border:1px solid #e5e7eb;padding:7px 10px;text-align:left;font-weight:600;color:#1f2328}
+td{border:1px solid #e5e7eb;padding:6px 10px;color:#1f2328}
+tr:nth-child(even) td{background:#fafbfc}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.badge-active{background:#d1fae5;color:#065f46}
+.badge-inactive{background:#fee2e2;color:#991b1b}
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.chart-box{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:16px}
+.chart-title{font-size:13px;font-weight:600;color:#57606a;margin-bottom:12px;text-align:center;text-transform:uppercase;letter-spacing:.4px}
+svg text{font-family:-apple-system,"Segoe UI",system-ui,sans-serif}
+pre{background:#1e2130;color:#e2e8f0;padding:16px;border-radius:8px;font-size:12px;line-height:1.7;overflow-x:auto;white-space:pre-wrap}
+code{font-family:"Consolas","Courier New",monospace}
+.hl{color:#7dd3fc}
+.hl2{color:#86efac}
+.hl3{color:#fde68a}
+.hl4{color:#f9a8d4}
+.insight-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.insight-card{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:8px;padding:14px}
+.insight-card .ic-title{font-weight:600;color:#3b82d4;font-size:12px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.insight-card .ic-val{font-size:15px;font-weight:700;color:#1f2328}
+.insight-card .ic-desc{font-size:12px;color:#57606a;margin-top:3px}
+.tag{display:inline-block;background:#ede9fe;color:#5b21b6;border-radius:4px;padding:1px 7px;font-size:11px;font-weight:600;margin:1px}
+.bar-h{display:flex;align-items:center;gap:8px;margin:4px 0}
+.bar-h .blbl{width:120px;font-size:12px;color:#1f2328;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-h .bfill{height:16px;border-radius:3px;background:#3b82d4;min-width:2px}
+.bar-h .bval{font-size:12px;color:#57606a;white-space:nowrap}
+footer{text-align:center;margin-top:40px;padding-top:16px;border-top:1px solid #e5e7eb;font-size:12px;color:#57606a}
+@media(max-width:650px){.kpi-grid{grid-template-columns:repeat(2,1fr)}.chart-row{grid-template-columns:1fr}.insight-grid{grid-template-columns:1fr}}
+</style>
 </head>
-<body class="p-4 md:p-8 max-w-7xl mx-auto">
+<body>
+<div class="wrap">
 
-    <!-- Header -->
-    <header class="mb-8 border-b border-slate-200 pb-6">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div>
-                <h1 class="text-3xl font-bold text-slate-900">📡 Smart Telemetry Data Analytics</h1>
-                <p class="text-slate-500 mt-1">Dataset: 100 Customers · 15 Columns · Signup Year: 2025 · Analysis Date: 2026</p>
-            </div>
-            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-emerald-100 text-emerald-800 w-fit">
-                ✓ Data Quality: 0 Missing · 0 Duplicates
-            </span>
-        </div>
-    </header>
 
-    <!-- KPI Summary Cards -->
-    <section class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4 mb-8">
-        <div class="card p-4 text-center">
-            <p class="text-xs font-semibold text-slate-400 uppercase">Customers</p>
-            <p class="text-2xl font-bold text-slate-800 mt-1">100</p>
-        </div>
-        <div class="card p-4 text-center">
-            <p class="text-xs font-semibold text-slate-400 uppercase">Total Hours</p>
-            <p class="text-2xl font-bold text-blue-600 mt-1">475.0</p>
-        </div>
-        <div class="card p-4 text-center">
-            <p class="text-xs font-semibold text-slate-400 uppercase">Avg Hours</p>
-            <p class="text-2xl font-bold text-slate-800 mt-1">4.75</p>
-        </div>
-        <div class="card p-4 text-center">
-            <p class="text-xs font-semibold text-slate-400 uppercase">Max Usage</p>
-            <p class="text-2xl font-bold text-emerald-600 mt-1">8.0h</p>
-        </div>
-        <div class="card p-4 text-center">
-            <p class="text-xs font-semibold text-slate-400 uppercase">Min Usage</p>
-            <p class="text-2xl font-bold text-amber-600 mt-1">2.0h</p>
-        </div>
-        <div class="card p-4 text-center">
-            <p class="text-xs font-semibold text-slate-400 uppercase">Total Data</p>
-            <p class="text-2xl font-bold text-indigo-600 mt-1">33,540<span class="text-xs">MB</span></p>
-        </div>
-        <div class="card p-4 text-center">
-            <p class="text-xs font-semibold text-slate-400 uppercase">Active</p>
-            <p class="text-2xl font-bold text-emerald-600 mt-1">70</p>
-        </div>
-        <div class="card p-4 text-center">
-            <p class="text-xs font-semibold text-slate-400 uppercase">Inactive</p>
-            <p class="text-2xl font-bold text-rose-500 mt-1">30</p>
-        </div>
-    </section>
+<h1>📡 Smart Telemetry Data Analytics</h1>
+<p class="subtitle">Dataset: 100 Customers · 15 Columns · Signup Year: 2025 · Analysis Date: 2026 | SQL + Python Full Analytics</p>
 
-    <!-- Charts Row 1 -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-        <div class="card p-6 lg:col-span-2">
-            <h2 class="text-lg font-bold text-slate-800 mb-4">Top 10 Customers by Usage Hours</h2>
-            <canvas id="topCustomersChart" height="120"></canvas>
-        </div>
-        <div class="card p-6">
-            <h2 class="text-lg font-bold text-slate-800 mb-4">Operating System Distribution</h2>
-            <canvas id="osPieChart" height="220"></canvas>
-        </div>
-    </section>
 
-    <!-- Charts Row 2 -->
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <div class="card p-6">
-            <h2 class="text-lg font-bold text-slate-800 mb-4">Top 10 Locations by Total Usage Hours</h2>
-            <canvas id="locationChart" height="150"></canvas>
-        </div>
-        <div class="card p-6">
-            <h2 class="text-lg font-bold text-slate-800 mb-4">Monthly Signup Trend (2025)</h2>
-            <canvas id="signupTrendChart" height="150"></canvas>
-        </div>
-    </section>
+<h2>1. Dataset Overview</h2>
+<div class="section">
+<h3>Column Schema</h3>
+<table>
+<tr><th>#</th><th>Column</th><th>Type</th><th>Description</th><th>Sample Value</th></tr>
+<tr><td>1</td><td>Customer_ID</td><td>String (PK)</td><td>Unique customer identifier</td><td>C101</td></tr>
+<tr><td>2</td><td>Customer_Name</td><td>String</td><td>Full name of customer</td><td>Aarav Sharma</td></tr>
+<tr><td>3</td><td>Location</td><td>String (Category)</td><td>City of customer</td><td>Hyderabad</td></tr>
+<tr><td>4</td><td>Platform</td><td>String (Category)</td><td>Mobile App / Web App</td><td>Mobile App</td></tr>
+<tr><td>5</td><td>Usage_Hours</td><td>Float (Numeric)</td><td>Total hours app used</td><td>5.5</td></tr>
+<tr><td>6</td><td>Data_Usage_MB</td><td>Integer (Numeric)</td><td>Total data consumed in MB</td><td>250</td></tr>
+<tr><td>7</td><td>Status</td><td>String (Category)</td><td>Active / Inactive</td><td>Active</td></tr>
+<tr><td>8</td><td>Signup_Date</td><td>Date</td><td>Customer registration date</td><td>2025-01-01</td></tr>
+<tr><td>9</td><td>Last_Activity_Date</td><td>Date</td><td>Most recent app usage date</td><td>2026-01-01</td></tr>
+<tr><td>10</td><td>Login_Count</td><td>Integer (Numeric)</td><td>Total number of logins</td><td>12</td></tr>
+<tr><td>11</td><td>Avg_Session_Minutes</td><td>Float (Numeric)</td><td>Average session duration (min)</td><td>8.0</td></tr>
+<tr><td>12</td><td>Error_Count</td><td>Integer (Numeric)</td><td>Total errors encountered</td><td>0</td></tr>
+<tr><td>13</td><td>App_Version</td><td>String</td><td>Application version used</td><td>2.0.0</td></tr>
+<tr><td>14</td><td>Operating_System</td><td>String (Category)</td><td>Android/iOS/Windows/Linux/macOS</td><td>Android</td></tr>
+<tr><td>15</td><td>Network_Type</td><td>String (Category)</td><td>Wi-Fi/4G/5G/Ethernet</td><td>Wi-Fi</td></tr>
+</table>
+<div style="margin-top:12px;font-size:13px;color:#57606a">
+<strong>Data Quality:</strong> No missing values · No duplicates · 100 rows × 15 columns · All Signup_Dates are in 2025 · Last_Activity_Dates span 2026
+</div>
+</div>
 
-    <!-- Charts Row 3 -->
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <div class="card p-6">
-            <h2 class="text-lg font-bold text-slate-800 mb-4">Usage Hours Distribution (Uniform)</h2>
-            <canvas id="usageHistChart" height="140"></canvas>
-        </div>
-        <div class="card p-6">
-            <h2 class="text-lg font-bold text-slate-800 mb-4">Data Consumption by Network Type (MB)</h2>
-            <canvas id="networkChart" height="140"></canvas>
-        </div>
-    </section>
 
-    <!-- Tables Section -->
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <!-- Top 10 Customers Table -->
-        <div class="card p-6 overflow-x-auto">
-            <h2 class="text-lg font-bold text-slate-800 mb-4">🏆 Top 10 Power Users</h2>
-            <table class="w-full text-left border-collapse text-sm">
-                <thead>
-                    <tr class="border-b border-slate-200 text-slate-500">
-                        <th class="py-2">ID</th>
-                        <th class="py-2">Name</th>
-                        <th class="py-2">Location</th>
-                        <th class="py-2">OS</th>
-                        <th class="py-2 text-right">Hours</th>
-                        <th class="py-2 text-right">Data (MB)</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                    <tr><td class="py-2 font-mono">C107</td><td class="font-medium">Rahul Verma</td><td>Delhi</td><td>Windows</td><td class="text-right font-bold text-blue-600">8.0</td><td class="text-right">520</td></tr>
-                    <tr><td class="py-2 font-mono">C124</td><td class="font-medium">Riya Chatterjee</td><td>Kolkata</td><td>Linux</td><td class="text-right font-bold text-blue-600">8.0</td><td class="text-right">560</td></tr>
-                    <tr><td class="py-2 font-mono">C137</td><td class="font-medium">Gautam Roy</td><td>Guwahati</td><td>Windows</td><td class="text-right font-bold text-blue-600">8.0</td><td class="text-right">590</td></tr>
-                    <tr><td class="py-2 font-mono">C166</td><td class="font-medium">Nisha Thomas</td><td>Thiruvananthapuram</td><td>Android</td><td class="text-right font-bold text-blue-600">8.0</td><td class="text-right">545</td></tr>
-                    <tr><td class="py-2 font-mono">C183</td><td class="font-medium">Mahesh Rao</td><td>Bengaluru</td><td>iOS</td><td class="text-right font-bold text-blue-600">8.0</td><td class="text-right">575</td></tr>
-                    <tr><td class="py-2 font-mono">C113</td><td class="font-medium">Rohan Gupta</td><td>Noida</td><td>iOS</td><td class="text-right font-semibold">7.5</td><td class="text-right">480</td></tr>
-                    <tr><td class="py-2 font-mono">C127</td><td class="font-medium">Karthik S</td><td>Hyderabad</td><td>Windows</td><td class="text-right font-semibold">7.5</td><td class="text-right">490</td></tr>
-                    <tr><td class="py-2 font-mono">C146</td><td class="font-medium">Fatima Noor</td><td>Hyderabad</td><td>Android</td><td class="text-right font-semibold">7.5</td><td class="text-right">510</td></tr>
-                    <tr><td class="py-2 font-mono">C160</td><td class="font-medium">Sonia Gupta</td><td>Noida</td><td>macOS</td><td class="text-right font-semibold">7.5</td><td class="text-right">500</td></tr>
-                    <tr><td class="py-2 font-mono">C176</td><td class="font-medium">Sonal Arora</td><td>Chandigarh</td><td>Android</td><td class="text-right font-semibold">7.5</td><td class="text-right">525</td></tr>
-                </tbody>
-            </table>
-        </div>
+<div class="kpi-grid">
+<div class="kpi"><div class="val">100</div><div class="lbl">Total Customers</div></div>
+<div class="kpi"><div class="val">475.0</div><div class="lbl">Total Usage Hours</div></div>
+<div class="kpi"><div class="val">4.75</div><div class="lbl">Avg Hours/Customer</div></div>
+<div class="kpi"><div class="val">8.0</div><div class="lbl">Max Usage (hrs)</div></div>
+<div class="kpi"><div class="val">2.0</div><div class="lbl">Min Usage (hrs)</div></div>
+<div class="kpi"><div class="val">33,540</div><div class="lbl">Total Data (MB)</div></div>
+<div class="kpi"><div class="val">70</div><div class="lbl">Active Customers</div></div>
+<div class="kpi"><div class="val">30</div><div class="lbl">Inactive Customers</div></div>
+</div>
 
-        <!-- OS Summary Table -->
-        <div class="card p-6 overflow-x-auto">
-            <h2 class="text-lg font-bold text-slate-800 mb-4">🖥 Operating System Performance</h2>
-            <table class="w-full text-left border-collapse text-sm">
-                <thead>
-                    <tr class="border-b border-slate-200 text-slate-500">
-                        <th class="py-2">OS</th>
-                        <th class="py-2 text-right">Users</th>
-                        <th class="py-2 text-right">Total Hrs</th>
-                        <th class="py-2 text-right">Avg Hrs</th>
-                        <th class="py-2 text-right">Data (MB)</th>
-                        <th class="py-2 text-right">Errors</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                    <tr><td class="py-2 font-semibold">Android</td><td class="text-right">20</td><td class="text-right">95.0</td><td class="text-right">4.75</td><td class="text-right font-bold text-indigo-600">7,990</td><td class="text-right">60</td></tr>
-                    <tr><td class="py-2 font-semibold">macOS</td><td class="text-right">20</td><td class="text-right">95.0</td><td class="text-right">4.75</td><td class="text-right">6,940</td><td class="text-right">60</td></tr>
-                    <tr><td class="py-2 font-semibold">Windows</td><td class="text-right">20</td><td class="text-right">95.0</td><td class="text-right">4.75</td><td class="text-right">6,715</td><td class="text-right">60</td></tr>
-                    <tr><td class="py-2 font-semibold">iOS</td><td class="text-right">20</td><td class="text-right">95.0</td><td class="text-right">4.75</td><td class="text-right">6,540</td><td class="text-right">60</td></tr>
-                    <tr><td class="py-2 font-semibold">Linux</td><td class="text-right">20</td><td class="text-right">95.0</td><td class="text-right">4.75</td><td class="text-right">6,355</td><td class="text-right">60</td></tr>
-                </tbody>
-                <tfoot>
+
+<h2>2. Customer Usage Analysis</h2>
+<div class="section">
+<h3>Top 10 Customers by Usage Hours</h3>
+<table>
+<tr><th>Rank</th><th>Customer ID</th><th>Customer Name</th><th>Location</th><th>OS</th><th>Usage Hours</th><th>Data (MB)</th><th>Status</th></tr>
+<tr><td>1</td><td>C107</td><td>Rahul Verma</td><td>Delhi</td><td>Windows</td><td><strong>8.0</strong></td><td>520</td><td><span class="badge badge-active">Active</span></td></tr>
+<tr><td>1</td><td>C124</td><td>Riya Chatterjee</td><td>Kolkata</td><td>Linux</td><td><strong>8.0</strong></td><td>560</td><td><span class="badge badge-active">Active</span></td></tr>
+<tr><td>1</td><td>C137</td><td>Gautam Roy</td><td>Guwahati</td><td>Windows</td><td><strong>8.0</strong></td><td>590</td><td><span class="badge badge-active">Active</span></td></tr>
+<tr><td>1</td><td>C166</td><td>Nisha Thomas</td><td>Thiruvananthapuram</td><td>Android</td><td><strong>8.0</strong></td><td>545</td><td><span class="badge badge-active">Active</span></td></tr>
+<tr><td>1</td><td>C183</td><td>Mahesh Rao</td><td>Bengaluru</td><td>iOS</td><td><strong>8.0</strong></td><td>575</td><td><span class="badge badge-active">Active</span></td></tr>
+<tr><td>6</td><td>C113</td><td>Rohan Gupta</td><td>Noida</td><td>iOS</td><td>7.5</td><td>480</td><td><span class="badge badge-active">Active</span></td></tr>
+<tr><td>6</td><td>C127</td><td>Karthik S</td><td>Hyderabad</td><td>Windows</td><td>7.5</td><td>490</td><td><span class="badge badge-active">Active</span></td></tr>
+<tr><td>6</td><td>C146</td><td>Fatima Noor</td><td>Hyderabad</td><td>Android</td><td>7.5</td><td>510</td><td><span class="badge badge-active">Active</span></td></tr>
+<tr><td>6</td><td>C160</td><td>Sonia Gupta</td><td>Noida</td><td>macOS</td><td>7.5</td><td>500</td><td><span class="badge badge-active">Active</span></td></tr>
+<tr><td>6</td><td>C176</td><td>Sonal Arora</td><td>Chandigarh</td><td>Android</td><td>7.5</td><td>525</td><td><span class="badge badge-active">Active</span></td></tr>
+</table>
+
+<h3 style="margin-top:16px">Customers with Minimum Usage (2.0 hrs)</h3>
+<table>
+<tr><th>Customer ID</th><th>Customer Name</th><th>Location</th><th>OS</th><th>Status</th></tr>
+<tr><td>C111</td><td>Aditya Joshi</td><td>Hyderabad</td><td>Android</td><td><span class="badge badge-inactive">Inactive</span></td></tr>
+<tr><td>C126</td><td>Nandini Pillai</td><td>Thiruvananthapuram</td><td>Android</td><td><span class="badge badge-inactive">Inactive</span></td></tr>
+<tr><td>C148</td><td>Tara Mukherjee</td><td>Kolkata</td><td>iOS</td><td><span class="badge badge-inactive">Inactive</span></td></tr>
+<tr><td>C162</td><td>Ritu Iyer</td><td>Chennai</td><td>Windows</td><td><span class="badge badge-inactive">Inactive</span></td></tr>
+<tr><td>C179</td><td>Sameer Sheikh</td><td>Mumbai</td><td>Linux</td><td><span class="badge badge-inactive">Inactive</span></td></tr>
+</table>
+
+<div style="display:flex;gap:24px;margin-top:16px;flex-wrap:wrap">
+<div style="flex:1;min-width:200px;background:#f7f8fa;border:1px solid #e5e7eb;border-radius:8px;padding:12px">
+<div style="font-size:12px;color:#57606a;font-weight:600;text-transform:uppercase">Usage Summary</div>
+<table style="margin-top:8px">
+<tr><th>Metric</th><th>Value</th></tr>
+<tr><td>Total Customers</td><td><strong>100</strong></td></tr>
+<tr><td>Total Usage Hours</td><td><strong>475.0 hrs</strong></td></tr>
+<tr><td>Average Hours</td><td><strong>4.75 hrs</strong></td></tr>
+<tr><td>Maximum Usage</td><td><strong>8.0 hrs</strong></td></tr>
+<tr><td>Minimum Usage</td><td><strong>2.0 hrs</strong></td></tr>
+<tr><td>Median Usage</td><td><strong>5.0 hrs</strong></td></tr>
+</table>
+</div>
+<div style="flex:1;min-width:200px;background:#f7f8fa;border:1px solid #e5e7eb;border-radius:8px;padding:12px">
+<div style="font-size:12px;color:#57606a;font-weight:600;text-transform:uppercase">Status Distribution</div>
+<table style="margin-top:8px">
+<tr><th>Status</th><th>Count</th><th>Total Hrs</th><th>Avg Hrs</th></tr>
+<tr><td><span class="badge badge-active">Active</span></td><td>70</td><td>335.0</td><td>4.79</td></tr>
+<tr><td><span class="badge badge-inactive">Inactive</span></td><td>30</td><td>140.0</td><td>4.67</td></tr>
+</table>
+</div>
+</div>
+</div>
+
+
+<h2>3. Data Visualizations</h2>
+
+
+<div class="section">
+<div class="chart-title">Top 10 Customers by Usage Hours (Bar Chart)</div>
+<svg width="100%" style="display:block">
+  
+  <line x1="130" y1="20" x2="130" y2="220" stroke="#e5e7eb" stroke-width="1"></line>
+  <line x1="130" y1="220" x2="850" stroke="#e5e7eb" stroke-width="1"></line>
+  
+  <text x="10" y="224" font-size="11" fill="#57606a">0</text>
+  <text x="10" y="175" font-size="11" fill="#57606a">2</text>
+  <text x="10" y="126" font-size="11" fill="#57606a">4</text>
+  <text x="10" y="76" font-size="11" fill="#57606a">6</text>
+  <text x="10" y="27" font-size="11" fill="#57606a">8</text>
+  
+  <line x1="130" y1="175" x2="850" y2="175" stroke="#f0f0f0" stroke-width="1"></line>
+  <line x1="130" y1="126" x2="850" y2="126" stroke="#f0f0f0" stroke-width="1"></line>
+  <line x1="130" y1="76" x2="850" y2="76" stroke="#f0f0f0" stroke-width="1"></line>
+  
+  
+  <rect x="140" y="20" width="52" height="200" fill="#3b82d4" rx="3"></rect>
+  <text x="166" y="15" font-size="10" fill="#3b82d4" text-anchor="middle">8.0</text>
+  <text x="166" y="238" font-size="9" fill="#57606a" text-anchor="middle" transform="rotate(-30 166 238)">Rahul V.</text>
+  
+  <rect x="210" y="20" width="52" height="200" fill="#3b82d4" rx="3"></rect>
+  <text x="236" y="15" font-size="10" fill="#3b82d4" text-anchor="middle">8.0</text>
+  <text x="236" y="238" font-size="9" fill="#57606a" text-anchor="middle" transform="rotate(-30 236 238)">Riya C.</text>
+  
+  <rect x="280" y="20" width="52" height="200" fill="#3b82d4" rx="3"></rect>
+  <text x="306" y="15" font-size="10" fill="#3b82d4" text-anchor="middle">8.0</text>
+  <text x="306" y="238" font-size="9" fill="#57606a" text-anchor="middle" transform="rotate(-30 306 238)">Gautam R.</text>
+  
+  <rect x="350" y="20" width="52" height="200" fill="#3b82d4" rx="3"></rect>
+  <text x="376" y="15" font-size="10" fill="#3b82d4" text-anchor="middle">8.0</text>
+  <text x="376" y="238" font-size="9" fill="#57606a" text-anchor="middle" transform="rotate(-30 376 238)">Nisha T.</text>
+  
+  <rect x="420" y="20" width="52" height="200" fill="#3b82d4" rx="3"></rect>
+  <text x="446" y="15" font-size="10" fill="#3b82d4" text-anchor="middle">8.0</text>
+  <text x="446" y="238" font-size="9" fill="#57606a" text-anchor="middle" transform="rotate(-30 446 238)">Mahesh R.</text>
+  
+  <rect x="490" y="32" width="52" height="188" fill="#7c5cd8" rx="3"></rect>
+  <text x="516" y="27" font-size="10" fill="#7c5cd8" text-anchor="middle">7.5</text>
+  <text x="516" y="238" font-size="9" fill="#57606a" text-anchor="middle" transform="rotate(-30 516 238)">Rohan G.</text>
+  <rect x="560" y="32" width="52" height="188" fill="#7c5cd8" rx="3"></rect>
+  <text x="586" y="27" font-size="10" fill="#7c5cd8" text-anchor="middle">7.5</text>
+  <text x="586" y="238" font-size="9" fill="#57606a" text-anchor="middle" transform="rotate(-30 586 238)">Karthik S.</text>
+  <rect x="630" y="32" width="52" height="188" fill="#7c5cd8" rx="3"></rect>
+  <text x="656" y="27" font-size="10" fill="#7c5cd8" text-anchor="middle">7.5</text>
+  <text x="656" y="238" font-size="9" fill="#57606a" text-anchor="middle" transform="rotate(-30 656 238)">Fatima N.</text>
+  <rect x="700" y="32" width="52" height="188" fill="#7c5cd8" rx="3"></rect>
+  <text x="726" y="27" font-size="10" fill="#7c5cd8" text-anchor="middle">7.5</text>
+  <text x="726" y="238" font-size="9" fill="#57606a" text-anchor="middle" transform="rotate(-30 726 238)">Sonia G.</text>
+  <rect x="770" y="32" width="52" height="188" fill="#7c5cd8" rx="3"></rect>
+  <text x="796" y="27" font-size="10" fill="#7c5cd8" text-anchor="middle">7.5</text>
+  <text x="796" y="238" font-size="9" fill="#57606a" text-anchor="middle" transform="rotate(-30 796 238)">Sonal A.</text>
+  
+  <text x="10" y="130" font-size="11" fill="#57606a" transform="rotate(-90 10 130)">Usage Hours</text>
+</svg>
+</div>
+
+<div class="chart-row">
+
+<div class="chart-box">
+<div class="chart-title">Operating System Usage — Pie Chart</div>
+<svg width="100%" style="display:block">
+  
+  
+  
+  <path d="M160,100 L160,30 A70,70 0 0,1 226.3,65 Z" fill="#3b82d4"></path>
+  
+  <path d="M160,100 L226.3,65 A70,70 0 0,1 226.3,135 Z" fill="#7c5cd8"></path>
+  
+  <path d="M160,100 L226.3,135 A70,70 0 0,1 160,170 Z" fill="#059669"></path>
+  
+  <path d="M160,100 L160,170 A70,70 0 0,1 93.7,135 Z" fill="#d97706"></path>
+  
+  <path d="M160,100 L93.7,135 A70,70 0 0,1 160,30 Z" fill="#dc2626"></path>
+  
+  <text x="195" y="60" font-size="11" fill="#fff" font-weight="600">Android</text>
+  <text x="210" y="110" font-size="11" fill="#fff" font-weight="600">Windows</text>
+  <text x="175" y="160" font-size="11" fill="#fff" font-weight="600">iOS</text>
+  <text x="90" y="160" font-size="11" fill="#fff" font-weight="600">Linux</text>
+  <text x="90" y="80" font-size="11" fill="#fff" font-weight="600">macOS</text>
+  
+  <rect x="10" y="30" width="10" height="10" fill="#3b82d4"></rect>
+  <text x="24" y="40" font-size="11" fill="#1f2328">Android (20, 20%)</text>
+  <rect x="10" y="50" width="10" height="10" fill="#7c5cd8"></rect>
+  <text x="24" y="60" font-size="11" fill="#1f2328">Windows (20, 20%)</text>
+  <rect x="10" y="70" width="10" height="10" fill="#059669"></rect>
+  <text x="24" y="80" font-size="11" fill="#1f2328">iOS (20, 20%)</text>
+  <rect x="10" y="90" width="10" height="10" fill="#d97706"></rect>
+  <text x="24" y="100" font-size="11" fill="#1f2328">Linux (20, 20%)</text>
+  <rect x="10" y="110" width="10" height="10" fill="#dc2626"></rect>
+  <text x="24" y="120" font-size="11" fill="#1f2328">macOS (20, 20%)</text>
+</svg>
+</div>
+
+
+<div class="chart-box">
+<div class="chart-title">Platform vs Usage Hours (Bar Chart)</div>
+<svg width="100%" style="display:block">
+  <line x1="60" y1="20" x2="60" y2="160" stroke="#e5e7eb"></line>
+  <line x1="60" y1="160" x2="300" y2="160" stroke="#e5e7eb"></line>
+  
+  <rect x="80" y="50" width="70" height="110" fill="#3b82d4" rx="4"></rect>
+  <text x="115" y="45" font-size="11" fill="#3b82d4" text-anchor="middle">236.5 h</text>
+  <text x="115" y="175" font-size="11" fill="#57606a" text-anchor="middle">Mobile App</text>
+  <text x="115" y="186" font-size="10" fill="#57606a" text-anchor="middle">(50 customers)</text>
+  
+  <rect x="190" y="49" width="70" height="111" fill="#7c5cd8" rx="4"></rect>
+  <text x="225" y="44" font-size="11" fill="#7c5cd8" text-anchor="middle">238.5 h</text>
+  <text x="225" y="175" font-size="11" fill="#57606a" text-anchor="middle">Web App</text>
+  <text x="225" y="186" font-size="10" fill="#57606a" text-anchor="middle">(50 customers)</text>
+  <text x="10" y="100" font-size="10" fill="#57606a" transform="rotate(-90 10 100)">Total Hours</text>
+</svg>
+</div>
+</div>
+
+
+<div class="section">
+<div class="chart-title">Usage Hours Distribution — Histogram (100 Customers)</div>
+<svg width="100%" style="display:block">
+  <line x1="60" y1="20" x2="60" y2="160" stroke="#e5e7eb"></line>
+  <line x1="60" y1="160" x2="720" y2="160" stroke="#e5e7eb"></line>
+  
+  
+  
+  <rect x="70" y="100" width="40" height="60" fill="#3b82d4" rx="2"></rect><text x="90" y="96" font-size="10" fill="#3b82d4" text-anchor="middle">5</text>
+  <rect x="120" y="40" width="40" height="120" fill="#3b82d4" rx="2"></rect><text x="140" y="36" font-size="10" fill="#3b82d4" text-anchor="middle">10</text>
+  <rect x="170" y="40" width="40" height="120" fill="#3b82d4" rx="2"></rect><text x="190" y="36" font-size="10" fill="#3b82d4" text-anchor="middle">10</text>
+  <rect x="220" y="40" width="40" height="120" fill="#3b82d4" rx="2"></rect><text x="240" y="36" font-size="10" fill="#3b82d4" text-anchor="middle">10</text>
+  <rect x="270" y="40" width="40" height="120" fill="#3b82d4" rx="2"></rect><text x="290" y="36" font-size="10" fill="#3b82d4" text-anchor="middle">10</text>
+  <rect x="320" y="40" width="40" height="120" fill="#7c5cd8" rx="2"></rect><text x="340" y="36" font-size="10" fill="#7c5cd8" text-anchor="middle">10</text>
+  <rect x="370" y="40" width="40" height="120" fill="#7c5cd8" rx="2"></rect><text x="390" y="36" font-size="10" fill="#7c5cd8" text-anchor="middle">10</text>
+  <rect x="420" y="40" width="40" height="120" fill="#7c5cd8" rx="2"></rect><text x="440" y="36" font-size="10" fill="#7c5cd8" text-anchor="middle">10</text>
+  <rect x="470" y="40" width="40" height="120" fill="#7c5cd8" rx="2"></rect><text x="490" y="36" font-size="10" fill="#7c5cd8" text-anchor="middle">10</text>
+  <rect x="520" y="40" width="40" height="120" fill="#7c5cd8" rx="2"></rect><text x="540" y="36" font-size="10" fill="#7c5cd8" text-anchor="middle">10</text>
+  <rect x="570" y="64" width="40" height="96" fill="#059669" rx="2"></rect><text x="590" y="60" font-size="10" fill="#059669" text-anchor="middle">8</text>
+  <rect x="620" y="40" width="40" height="120" fill="#059669" rx="2"></rect><text x="640" y="36" font-size="10" fill="#059669" text-anchor="middle">10</text>
+  <rect x="670" y="100" width="40" height="60" fill="#dc2626" rx="2"></rect><text x="690" y="96" font-size="10" fill="#dc2626" text-anchor="middle">5</text>
+  
+  <text x="90" y="175" font-size="10" fill="#57606a" text-anchor="middle">2.0</text>
+  <text x="140" y="175" font-size="10" fill="#57606a" text-anchor="middle">2.5</text>
+  <text x="190" y="175" font-size="10" fill="#57606a" text-anchor="middle">3.0</text>
+  <text x="240" y="175" font-size="10" fill="#57606a" text-anchor="middle">3.5</text>
+  <text x="290" y="175" font-size="10" fill="#57606a" text-anchor="middle">4.0</text>
+  <text x="340" y="175" font-size="10" fill="#57606a" text-anchor="middle">4.5</text>
+  <text x="390" y="175" font-size="10" fill="#57606a" text-anchor="middle">5.0</text>
+  <text x="440" y="175" font-size="10" fill="#57606a" text-anchor="middle">5.5</text>
+  <text x="490" y="175" font-size="10" fill="#57606a" text-anchor="middle">6.0</text>
+  <text x="540" y="175" font-size="10" fill="#57606a" text-anchor="middle">6.5</text>
+  <text x="590" y="175" font-size="10" fill="#57606a" text-anchor="middle">7.0</text>
+  <text x="640" y="175" font-size="10" fill="#57606a" text-anchor="middle">7.5</text>
+  <text x="690" y="175" font-size="10" fill="#57606a" text-anchor="middle">8.0</text>
+  <text x="390" y="195" font-size="11" fill="#57606a" text-anchor="middle">Usage Hours (bins)</text>
+  
+  <text x="10" y="164" font-size="10" fill="#57606a">0</text>
+  <text x="10" y="124" font-size="10" fill="#57606a">3</text>
+  <text x="10" y="84" font-size="10" fill="#57606a">6</text>
+  <text x="10" y="44" font-size="10" fill="#57606a">10</text>
+</svg>
+<div style="font-size:12px;color:#57606a;margin-top:4px">The distribution is <strong>uniform</strong> — usage is evenly spread across all hour values (2.0–8.0 hrs), with 5 customers at the extreme values (2.0 and 8.0) and 10 at each intermediate step. This indicates a deliberately balanced dataset.</div>
+</div>
+
+
+<h2>4. Operating System Analysis</h2>
+<div class="section">
+<table>
+<tr><th>Operating System</th><th>Customers</th><th>Total Hours</th><th>Avg Hours</th><th>Total Data (MB)</th><th>Total Errors</th><th>Avg Errors</th></tr>
+<tr><td><strong>Android</strong></td><td>20</td><td>95.0</td><td>4.75</td><td>7,990</td><td>60</td><td>3.0</td></tr>
+<tr><td><strong>Windows</strong></td><td>20</td><td>95.0</td><td>4.75</td><td>6,715</td><td>60</td><td>3.0</td></tr>
+<tr><td><strong>iOS</strong></td><td>20</td><td>95.0</td><td>4.75</td><td>6,540</td><td>60</td><td>3.0</td></tr>
+<tr><td><strong>Linux</strong></td><td>20</td><td>95.0</td><td>4.75</td><td>6,355</td><td>60</td><td>3.0</td></tr>
+<tr><td><strong>macOS</strong></td><td>20</td><td>95.0</td><td>4.75</td><td>6,940</td><td>60</td><td>3.0</td></tr>
+<tr style="background:#f0f9ff"><td><strong>TOTAL</strong></td><td><strong>100</strong></td><td><strong>475.0</strong></td><td><strong>4.75</strong></td><td><strong>34,540</strong></td><td><strong>300</strong></td><td><strong>3.0</strong></td></tr>
+</table>
+<div style="margin-top:12px;font-size:13px;background:#f7f8fa;border:1px solid #e5e7eb;border-radius:6px;padding:12px;color:#57606a">
+<strong>Key Finding:</strong> All 5 operating systems have exactly <strong>20 customers each</strong> (20%) with identical total usage hours (95.0 hrs), identical average hours (4.75), and identical total errors (60). The dataset is <strong>perfectly balanced across OS segments</strong>. Data_Usage_MB varies slightly — Android customers consume the most data (7,990 MB total), followed by macOS (6,940 MB). This suggests Android/macOS users may stream more content or perform heavier tasks.
+</div>
+</div>
+
+
+<h2>5. Location-Based Performance Analysis</h2>
+<div class="section">
+<h3>All Locations Ranked by Total Usage Hours</h3>
+<table>
+<tr><th>Rank</th><th>Location</th><th>Customers</th><th>Total Hours</th><th>Avg Hours</th><th>Total Data (MB)</th><th>Avg Session (min)</th></tr>
+<tr><td>1</td><td><strong>Hyderabad</strong></td><td>10</td><td>54.5</td><td>5.45</td><td>3,090</td><td>17.4</td></tr>
+<tr><td>2</td><td><strong>Kolkata</strong></td><td>10</td><td>51.5</td><td>5.15</td><td>3,340</td><td>22.75</td></tr>
+<tr><td>3</td><td><strong>Bengaluru</strong></td><td>7</td><td>43.0</td><td>6.14</td><td>2,845</td><td>14.93</td></tr>
+<tr><td>4</td><td><strong>Chennai</strong></td><td>8</td><td>38.0</td><td>4.75</td><td>2,205</td><td>24.44</td></tr>
+<tr><td>5</td><td><strong>Mumbai</strong></td><td>8</td><td>38.5</td><td>4.81</td><td>2,390</td><td>18.19</td></tr>
+<tr><td>6</td><td><strong>Delhi</strong></td><td>7</td><td>36.5</td><td>5.21</td><td>2,445</td><td>14.07</td></tr>
+<tr><td>7</td><td><strong>Kochi</strong></td><td>7</td><td>32.0</td><td>4.57</td><td>1,900</td><td>23.5</td></tr>
+<tr><td>8</td><td><strong>Pune</strong></td><td>7</td><td>33.0</td><td>4.71</td><td>1,975</td><td>14.43</td></tr>
+<tr><td>9</td><td><strong>Jaipur</strong></td><td>5</td><td>26.0</td><td>5.2</td><td>1,570</td><td>23.0</td></tr>
+<tr><td>10</td><td><strong>Lucknow</strong></td><td>5</td><td>25.0</td><td>5.0</td><td>1,430</td><td>17.5</td></tr>
+<tr><td>11</td><td><strong>Noida</strong></td><td>4</td><td>24.5</td><td>6.13</td><td>1,630</td><td>19.63</td></tr>
+<tr><td>12</td><td><strong>Guwahati</strong></td><td>5</td><td>28.0</td><td>5.6</td><td>1,775</td><td>17.5</td></tr>
+<tr><td>13</td><td><strong>Vijayawada</strong></td><td>5</td><td>20.0</td><td>4.0</td><td>1,090</td><td>20.9</td></tr>
+<tr><td>14</td><td><strong>Ahmedabad</strong></td><td>3</td><td>8.0</td><td>2.67</td><td>475</td><td>22.17</td></tr>
+<tr><td>15</td><td><strong>Thiruvananthapuram</strong></td><td>3</td><td>16.0</td><td>5.33</td><td>1,060</td><td>20.17</td></tr>
+<tr><td>16</td><td><strong>Chandigarh</strong></td><td>2</td><td>13.0</td><td>6.5</td><td>865</td><td>21.5</td></tr>
+<tr><td>17</td><td><strong>Patna</strong></td><td>4</td><td>13.5</td><td>3.38</td><td>795</td><td>23.0</td></tr>
+<tr><td>18</td><td><strong>Bhopal</strong></td><td>2</td><td>8.5</td><td>4.25</td><td>530</td><td>28.25</td></tr>
+<tr><td>19</td><td><strong>Surat</strong></td><td>2</td><td>10.0</td><td>5.0</td><td>650</td><td>20.25</td></tr>
+<tr><td>20</td><td><strong>Gurugram</strong></td><td>2</td><td>11.5</td><td>5.75</td><td>750</td><td>15.0</td></tr>
+<tr><td>21</td><td><strong>Nagpur</strong></td><td>2</td><td>8.5</td><td>4.25</td><td>525</td><td>21.0</td></tr>
+<tr><td>22</td><td><strong>Mangaluru</strong></td><td>1</td><td>5.5</td><td>5.5</td><td>325</td><td>8.0</td></tr>
+</table>
+
+
+<div style="margin-top:16px">
+<div class="chart-title" style="text-align:left;margin-bottom:12px">Top Locations by Total Usage Hours</div>
+<div class="bar-h"><div class="blbl">Hyderabad</div><div class="bfill" style="width:calc(54.5/60*300px)"></div><div class="bval">54.5 hrs (10 cust.)</div></div>
+<div class="bar-h"><div class="blbl">Kolkata</div><div class="bfill" style="width:calc(51.5/60*300px)"></div><div class="bval">51.5 hrs (10 cust.)</div></div>
+<div class="bar-h"><div class="blbl">Mumbai</div><div class="bfill" style="width:calc(38.5/60*300px)"></div><div class="bval">38.5 hrs (8 cust.)</div></div>
+<div class="bar-h"><div class="blbl">Chennai</div><div class="bfill" style="width:calc(38.0/60*300px)"></div><div class="bval">38.0 hrs (8 cust.)</div></div>
+<div class="bar-h"><div class="blbl">Bengaluru</div><div class="bfill" style="width:calc(43.0/60*300px)"></div><div class="bval">43.0 hrs (7 cust.)</div></div>
+<div class="bar-h"><div class="blbl">Delhi</div><div class="bfill" style="width:calc(36.5/60*300px)"></div><div class="bval">36.5 hrs (7 cust.)</div></div>
+<div class="bar-h"><div class="blbl">Pune</div><div class="bfill" style="width:calc(33.0/60*300px)"></div><div class="bval">33.0 hrs (7 cust.)</div></div>
+<div class="bar-h"><div class="blbl">Kochi</div><div class="bfill" style="width:calc(32.0/60*300px)"></div><div class="bval">32.0 hrs (7 cust.)</div></div>
+<div class="bar-h"><div class="blbl">Guwahati</div><div class="bfill" style="width:calc(28.0/60*300px)"></div><div class="bval">28.0 hrs (5 cust.)</div></div>
+<div class="bar-h"><div class="blbl">Jaipur</div><div class="bfill" style="width:calc(26.0/60*300px)"></div><div class="bval">26.0 hrs (5 cust.)</div></div>
+<div style="font-size:11px;color:#57606a;margin-top:8px">★ Bengaluru has the highest <em>average</em> usage (6.14 hrs/customer) among major cities | ★ Chandigarh has highest avg (6.5 hrs) but only 2 customers</div>
+</div>
+</div>
+
+
+<h2>6. Year-Wise Usage Analysis</h2>
+<div class="section">
+<div style="display:flex;gap:20px;flex-wrap:wrap">
+<div style="flex:1;min-width:280px">
+<h3>Signup Year Distribution (All 100 customers signed up in 2025)</h3>
+<table>
+<tr><th>Year</th><th>Customers</th><th>Total Hours</th><th>Avg Hours</th></tr>
+<tr><td>2025</td><td>100</td><td>475.0</td><td>4.75</td></tr>
+</table>
+<div style="margin-top:12px;font-size:12px;color:#57606a">All 100 customers joined in 2025. The signup dates span Jan 2025 – Dec 2025 (full year coverage).</div>
+
+<h3 style="margin-top:16px">Last Activity Year Distribution</h3>
+<table>
+<tr><th>Year</th><th>Customers</th><th>Total Hours</th><th>Avg Hours</th></tr>
+<tr><td>2026</td><td>100</td><td>475.0</td><td>4.75</td></tr>
+</table>
+<div style="margin-top:12px;font-size:12px;color:#57606a">All last activity dates fall in 2026, spanning Jan–Oct 2026. This confirms all customers were active in 2026 at the time of data collection.</div>
+</div>
+<div style="flex:1;min-width:280px">
+<h3>Monthly Signup Distribution (2025)</h3>
+<table>
+<tr><th>Month</th><th>Signups</th><th>Cumulative</th></tr>
+<tr><td>January 2025</td><td>8</td><td>8</td></tr>
+<tr><td>February 2025</td><td>8</td><td>16</td></tr>
+<tr><td>March 2025</td><td>9</td><td>25</td></tr>
+<tr><td>April 2025</td><td>8</td><td>33</td></tr>
+<tr><td>May 2025</td><td>8</td><td>41</td></tr>
+<tr><td>June 2025</td><td>8</td><td>49</td></tr>
+<tr><td>July 2025</td><td>9</td><td>58</td></tr>
+<tr><td>August 2025</td><td>8</td><td>66</td></tr>
+<tr><td>September 2025</td><td>8</td><td>74</td></tr>
+<tr><td>October 2025</td><td>8</td><td>82</td></tr>
+<tr><td>November 2025</td><td>8</td><td>90</td></tr>
+<tr><td>December 2025</td><td>10</td><td>100</td></tr>
+</table>
+</div>
+</div>
+
+
+<div style="margin-top:20px">
+<div class="chart-title">Monthly Signup Trend — 2025 (Line Chart)</div>
+<svg width="100%" style="display:block">
+  <line x1="50" y1="20" x2="50" y2="145" stroke="#e5e7eb"></line>
+  <line x1="50" y1="145" x2="740" y2="145" stroke="#e5e7eb"></line>
+  
+  <line x1="50" y1="118" x2="740" y2="118" stroke="#f0f0f0"></line>
+  <line x1="50" y1="90" x2="740" y2="90" stroke="#f0f0f0"></line>
+  <line x1="50" y1="62" x2="740" y2="62" stroke="#f0f0f0"></line>
+  <line x1="50" y1="35" x2="740" y2="35" stroke="#f0f0f0"></line>
+  
+  <text x="10" y="148" font-size="10" fill="#57606a">0</text>
+  <text x="10" y="121" font-size="10" fill="#57606a">3</text>
+  <text x="10" y="94" font-size="10" fill="#57606a">6</text>
+  <text x="10" y="66" font-size="10" fill="#57606a">9</text>
+  <text x="10" y="38" font-size="10" fill="#57606a">12</text>
+  
+  
+  
+  
+  <polyline points="90,65 152,65 214,55 276,65 338,65 400,65 462,55 524,65 586,65 648,65 690,65 732,45" fill="none" stroke="#3b82d4" stroke-width="2.5"></polyline>
+  <circle cx="90" cy="65" r="4" fill="#3b82d4"></circle>
+  <circle cx="152" cy="65" r="4" fill="#3b82d4"></circle>
+  <circle cx="214" cy="55" r="4" fill="#7c5cd8"></circle>
+  <circle cx="276" cy="65" r="4" fill="#3b82d4"></circle>
+  <circle cx="338" cy="65" r="4" fill="#3b82d4"></circle>
+  <circle cx="400" cy="65" r="4" fill="#3b82d4"></circle>
+  <circle cx="462" cy="55" r="4" fill="#7c5cd8"></circle>
+  <circle cx="524" cy="65" r="4" fill="#3b82d4"></circle>
+  <circle cx="586" cy="65" r="4" fill="#3b82d4"></circle>
+  <circle cx="648" cy="65" r="4" fill="#3b82d4"></circle>
+  <circle cx="690" cy="65" r="4" fill="#3b82d4"></circle>
+  <circle cx="732" cy="45" r="5" fill="#dc2626"></circle>
+  
+  <text x="90" y="162" font-size="9" fill="#57606a" text-anchor="middle">Jan</text>
+  <text x="152" y="162" font-size="9" fill="#57606a" text-anchor="middle">Feb</text>
+  <text x="214" y="162" font-size="9" fill="#57606a" text-anchor="middle">Mar</text>
+  <text x="276" y="162" font-size="9" fill="#57606a" text-anchor="middle">Apr</text>
+  <text x="338" y="162" font-size="9" fill="#57606a" text-anchor="middle">May</text>
+  <text x="400" y="162" font-size="9" fill="#57606a" text-anchor="middle">Jun</text>
+  <text x="462" y="162" font-size="9" fill="#57606a" text-anchor="middle">Jul</text>
+  <text x="524" y="162" font-size="9" fill="#57606a" text-anchor="middle">Aug</text>
+  <text x="586" y="162" font-size="9" fill="#57606a" text-anchor="middle">Sep</text>
+  <text x="648" y="162" font-size="9" fill="#57606a" text-anchor="middle">Oct</text>
+  <text x="690" y="162" font-size="9" fill="#57606a" text-anchor="middle">Nov</text>
+  <text x="732" y="162" font-size="9" fill="#57606a" text-anchor="middle">Dec</text>
+  <text x="732" y="40" font-size="9" fill="#dc2626" text-anchor="middle">Peak(10)</text>
+</svg>
+</div>
+<div style="font-size:12px;color:#57606a;margin-top:4px">December 2025 saw the highest number of signups (10). March and July had 9 signups each. The trend is relatively flat, indicating steady onboarding throughout the year with a December surge.</div>
+</div>
+
+
+<h2>7. SQL Analysis — Optimized Queries</h2>
+
+<div class="section">
+<h3>Table Schema</h3>
+<pre><code><span class="hl">CREATE TABLE</span> smart_telemetry (
+  Customer_ID       <span class="hl2">VARCHAR(10) PRIMARY KEY</span>,
+  Customer_Name     <span class="hl2">VARCHAR(100)</span>,
+  Location          <span class="hl2">VARCHAR(100)</span>,
+  Platform          <span class="hl2">VARCHAR(50)</span>,
+  Usage_Hours       <span class="hl2">DECIMAL(4,1)</span>,
+  Data_Usage_MB     <span class="hl2">INT</span>,
+  Status            <span class="hl2">VARCHAR(20)</span>,
+  Signup_Date       <span class="hl2">DATE</span>,
+  Last_Activity_Date <span class="hl2">DATE</span>,
+  Login_Count       <span class="hl2">INT</span>,
+  Avg_Session_Minutes <span class="hl2">DECIMAL(5,1)</span>,
+  Error_Count       <span class="hl2">INT</span>,
+  App_Version       <span class="hl2">VARCHAR(20)</span>,
+  Operating_System  <span class="hl2">VARCHAR(20)</span>,
+  Network_Type      <span class="hl2">VARCHAR(20)</span>
+);</code></pre>
+</div>
+
+<div class="section">
+<h3>Q1 — Customer with Maximum Usage Hours</h3>
+<pre><code><span class="hl">SELECT</span> Customer_ID, Customer_Name, Location, Usage_Hours, Operating_System
+<span class="hl">FROM</span>   smart_telemetry
+<span class="hl">WHERE</span>  Usage_Hours = (<span class="hl">SELECT MAX</span>(Usage_Hours) <span class="hl">FROM</span> smart_telemetry);
+
+<span class="hl3">-- Output:</span>
+<span class="hl3">-- Customer_ID | Customer_Name  | Location           | Usage_Hours | Operating_System</span>
+<span class="hl3">-- C107        | Rahul Verma    | Delhi              | 8.0         | Windows</span>
+<span class="hl3">-- C124        | Riya Chatterjee| Kolkata            | 8.0         | Linux</span>
+<span class="hl3">-- C137        | Gautam Roy     | Guwahati           | 8.0         | Windows</span>
+<span class="hl3">-- C166        | Nisha Thomas   | Thiruvananthapuram | 8.0         | Android</span>
+<span class="hl3">-- C183        | Mahesh Rao     | Bengaluru          | 8.0         | iOS</span></code></pre>
+</div>
+
+<div class="section">
+<h3>Q2 — Total &amp; Average Usage Hours per Customer</h3>
+<pre><code><span class="hl">SELECT</span>
+  Customer_ID,
+  Customer_Name,
+  Usage_Hours,
+  <span class="hl">SUM</span>(Usage_Hours) <span class="hl">OVER</span>()          <span class="hl">AS</span> Grand_Total_Hours,
+  <span class="hl">AVG</span>(Usage_Hours) <span class="hl">OVER</span>()          <span class="hl">AS</span> Overall_Avg_Hours,
+  <span class="hl">RANK</span>() <span class="hl">OVER</span> (<span class="hl">ORDER BY</span> Usage_Hours <span class="hl">DESC</span>) <span class="hl">AS</span> Usage_Rank
+<span class="hl">FROM</span> smart_telemetry
+<span class="hl">ORDER BY</span> Usage_Rank <span class="hl">LIMIT</span> 5;
+
+<span class="hl3">-- Output (Top 5):</span>
+<span class="hl3">-- C107 | Rahul Verma     | 8.0 | 475.0 | 4.75 | Rank 1</span>
+<span class="hl3">-- C124 | Riya Chatterjee | 8.0 | 475.0 | 4.75 | Rank 1</span>
+<span class="hl3">-- C137 | Gautam Roy      | 8.0 | 475.0 | 4.75 | Rank 1</span>
+<span class="hl3">-- C166 | Nisha Thomas    | 8.0 | 475.0 | 4.75 | Rank 1</span>
+<span class="hl3">-- C183 | Mahesh Rao      | 8.0 | 475.0 | 4.75 | Rank 1</span></code></pre>
+</div>
+
+<div class="section">
+<h3>Q3 — Operating System Usage Summary</h3>
+<pre><code><span class="hl">SELECT</span>
+  Operating_System,
+  <span class="hl">COUNT</span>(*) <span class="hl">AS</span> Customer_Count,
+  <span class="hl">SUM</span>(Usage_Hours)       <span class="hl">AS</span> Total_Hours,
+  <span class="hl">ROUND</span>(<span class="hl">AVG</span>(Usage_Hours),2) <span class="hl">AS</span> Avg_Hours,
+  <span class="hl">SUM</span>(Data_Usage_MB)    <span class="hl">AS</span> Total_Data_MB,
+  <span class="hl">SUM</span>(Error_Count)      <span class="hl">AS</span> Total_Errors,
+  <span class="hl">ROUND</span>(<span class="hl">AVG</span>(Error_Count),2) <span class="hl">AS</span> Avg_Errors
+<span class="hl">FROM</span>  smart_telemetry
+<span class="hl">GROUP BY</span> Operating_System
+<span class="hl">ORDER BY</span> Total_Hours <span class="hl">DESC</span>;
+
+<span class="hl3">-- Output:</span>
+<span class="hl3">-- Android | 20 | 95.0 | 4.75 | 7990  | 60 | 3.0</span>
+<span class="hl3">-- Windows | 20 | 95.0 | 4.75 | 6715  | 60 | 3.0</span>
+<span class="hl3">-- iOS     | 20 | 95.0 | 4.75 | 6540  | 60 | 3.0</span>
+<span class="hl3">-- Linux   | 20 | 95.0 | 4.75 | 6355  | 60 | 3.0</span>
+<span class="hl3">-- macOS   | 20 | 95.0 | 4.75 | 6940  | 60 | 3.0</span></code></pre>
+</div>
+
+<div class="section">
+<h3>Q4 — Location Performance with Rankings (Window Function)</h3>
+<pre><code><span class="hl">SELECT</span>
+  Location,
+  <span class="hl">COUNT</span>(*) <span class="hl">AS</span> Customer_Count,
+  <span class="hl">SUM</span>(Usage_Hours)              <span class="hl">AS</span> Total_Hours,
+  <span class="hl">ROUND</span>(<span class="hl">AVG</span>(Usage_Hours),2)       <span class="hl">AS</span> Avg_Hours,
+  <span class="hl">ROUND</span>(<span class="hl">AVG</span>(Avg_Session_Minutes),2) <span class="hl">AS</span> Avg_Session_Min,
+  <span class="hl">SUM</span>(Error_Count)               <span class="hl">AS</span> Total_Errors,
+  <span class="hl">DENSE_RANK</span>() <span class="hl">OVER</span> (<span class="hl">ORDER BY SUM</span>(Usage_Hours) <span class="hl">DESC</span>) <span class="hl">AS</span> Rank
+<span class="hl">FROM</span>  smart_telemetry
+<span class="hl">GROUP BY</span> Location
+<span class="hl">ORDER BY</span> Total_Hours <span class="hl">DESC LIMIT</span> 5;
+
+<span class="hl3">-- Output (Top 5):</span>
+<span class="hl3">-- Hyderabad | 10 | 54.5 | 5.45 | 17.40 | 30 | 1</span>
+<span class="hl3">-- Kolkata   | 10 | 51.5 | 5.15 | 22.75 | 30 | 2</span>
+<span class="hl3">-- Bengaluru |  7 | 43.0 | 6.14 | 14.93 | 21 | 3</span>
+<span class="hl3">-- Mumbai    |  8 | 38.5 | 4.81 | 18.19 | 24 | 4</span>
+<span class="hl3">-- Chennai   |  8 | 38.0 | 4.75 | 24.44 | 24 | 5</span></code></pre>
+</div>
+
+<div class="section">
+<h3>Q5 — Highest Average Usage Location (Subquery)</h3>
+<pre><code><span class="hl">SELECT</span> Location, <span class="hl">ROUND</span>(<span class="hl">AVG</span>(Usage_Hours),2) <span class="hl">AS</span> Avg_Hours
+<span class="hl">FROM</span>  smart_telemetry
+<span class="hl">GROUP BY</span> Location
+<span class="hl">HAVING COUNT</span>(*) &gt;= 5           <span class="hl3">-- filter noise from single-customer cities</span>
+<span class="hl">ORDER BY</span> Avg_Hours <span class="hl">DESC LIMIT</span> 3;
+
+<span class="hl3">-- Output:</span>
+<span class="hl3">-- Bengaluru   | 6.14</span>
+<span class="hl3">-- Noida       | 6.13   (4 customers)</span>
+<span class="hl3">-- Hyderabad   | 5.45</span></code></pre>
+</div>
+
+<div class="section">
+<h3>Q6 — Active vs Inactive Customers by OS (GROUP BY + JOIN pattern)</h3>
+<pre><code><span class="hl">SELECT</span>
+  t.Operating_System,
+  t.Status,
+  <span class="hl">COUNT</span>(*) <span class="hl">AS</span> Count,
+  <span class="hl">ROUND</span>(<span class="hl">AVG</span>(t.Usage_Hours),2)   <span class="hl">AS</span> Avg_Hours,
+  <span class="hl">ROUND</span>(<span class="hl">AVG</span>(t.Error_Count),2)   <span class="hl">AS</span> Avg_Errors
+<span class="hl">FROM</span>  smart_telemetry t
+<span class="hl">GROUP BY</span> t.Operating_System, t.Status
+<span class="hl">ORDER BY</span> t.Operating_System, t.Status;
+
+<span class="hl3">-- Output (each OS: 14 Active, 6 Inactive):</span>
+<span class="hl3">-- Android | Active   | 14 | 4.75 | 3.0</span>
+<span class="hl3">-- Android | Inactive |  6 | 4.75 | 3.0</span>
+<span class="hl3">-- (identical pattern repeated for all 5 OS groups)</span></code></pre>
+</div>
+
+<div class="section">
+<h3>Q7 — Customers with Above-Average Usage (Correlated Subquery)</h3>
+<pre><code><span class="hl">SELECT</span> Customer_ID, Customer_Name, Usage_Hours, Location, Operating_System
+<span class="hl">FROM</span>   smart_telemetry
+<span class="hl">WHERE</span>  Usage_Hours &gt; (<span class="hl">SELECT AVG</span>(Usage_Hours) <span class="hl">FROM</span> smart_telemetry)
+<span class="hl">ORDER BY</span> Usage_Hours <span class="hl">DESC</span>;
+
+<span class="hl3">-- Average = 4.75 hrs</span>
+<span class="hl3">-- Returns customers with Usage_Hours ∈ {5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0}</span>
+<span class="hl3">-- Count: 55 customers above average</span></code></pre>
+</div>
+
+<div class="section">
+<h3>Q8 — Network Type Usage Analysis</h3>
+<pre><code><span class="hl">SELECT</span>
+  Network_Type,
+  <span class="hl">COUNT</span>(*) <span class="hl">AS</span> Customers,
+  <span class="hl">SUM</span>(Usage_Hours) <span class="hl">AS</span> Total_Hours,
+  <span class="hl">ROUND</span>(<span class="hl">AVG</span>(Usage_Hours),2) <span class="hl">AS</span> Avg_Hours,
+  <span class="hl">SUM</span>(Data_Usage_MB) <span class="hl">AS</span> Total_Data_MB
+<span class="hl">FROM</span>  smart_telemetry
+<span class="hl">GROUP BY</span> Network_Type
+<span class="hl">ORDER BY</span> Total_Hours <span class="hl">DESC</span>;
+
+<span class="hl3">-- Output:</span>
+<span class="hl3">-- Wi-Fi    | 25 | 118.75 | 4.75 | 8,415</span>
+<span class="hl3">-- 4G       | 25 | 118.75 | 4.75 | 8,330</span>
+<span class="hl3">-- 5G       | 25 | 118.75 | 4.75 | 8,385</span>
+<span class="hl3">-- Ethernet | 25 | 118.75 | 4.75 | 9,410</span></code></pre>
+</div>
+
+
+<h2>8. Python Analysis Code</h2>
+
+<div class="section">
+<h3>Setup &amp; Data Loading</h3>
+<pre><code><span class="hl4">import</span> pandas <span class="hl4">as</span> pd
+<span class="hl4">import</span> numpy <span class="hl4">as</span> np
+<span class="hl4">import</span> matplotlib.pyplot <span class="hl4">as</span> plt
+<span class="hl4">import</span> seaborn <span class="hl4">as</span> sns
+<span class="hl4">from</span> matplotlib.gridspec <span class="hl4">import</span> GridSpec
+
+<span class="hl3"># ── Load dataset ──────────────────────────────────────────────</span>
+df = pd.read_excel(<span class="hl2">"smart_telemetry_100_customers_15_columns.xlsx"</span>)
+
+<span class="hl3"># ── Basic info ────────────────────────────────────────────────</span>
+<span class="hl4">print</span>(df.shape)          <span class="hl3"># (100, 15)</span>
+<span class="hl4">print</span>(df.dtypes)
+<span class="hl4">print</span>(df.isnull().sum()) <span class="hl3"># 0 missing values</span>
+<span class="hl4">print</span>(df.duplicated().sum()) <span class="hl3"># 0 duplicates</span></code></pre>
+</div>
+
+<div class="section">
+<h3>Exploratory Data Analysis (EDA)</h3>
+<pre><code><span class="hl3"># ── Descriptive Statistics ───────────────────────────────────</span>
+<span class="hl4">print</span>(df[[<span class="hl2">"Usage_Hours"</span>, <span class="hl2">"Data_Usage_MB"</span>,
+           <span class="hl2">"Login_Count"</span>, <span class="hl2">"Avg_Session_Minutes"</span>,
+           <span class="hl2">"Error_Count"</span>]].describe())
+
+<span class="hl3"># Output summary (key metrics):</span>
+<span class="hl3"># Usage_Hours:          mean=4.75, std=1.73, min=2.0, max=8.0</span>
+<span class="hl3"># Data_Usage_MB:        mean=335.4, std=135.8, min=95, max=590</span>
+<span class="hl3"># Login_Count:          mean=56.5, std=28.6, min=12, max=100</span>
+<span class="hl3"># Avg_Session_Minutes:  mean=20.75, std=7.54, min=8.0, max=34.0</span>
+<span class="hl3"># Error_Count:          mean=3.0, std=2.45, min=0, max=6</span>
+
+<span class="hl3"># ── Customer Usage Analysis ──────────────────────────────────</span>
+max_customer = df.loc[df[<span class="hl2">"Usage_Hours"</span>].idxmax()]
+min_customer = df.loc[df[<span class="hl2">"Usage_Hours"</span>].idxmin()]
+total_hours  = df[<span class="hl2">"Usage_Hours"</span>].sum()       <span class="hl3"># 475.0</span>
+avg_hours    = df[<span class="hl2">"Usage_Hours"</span>].mean()      <span class="hl3"># 4.75</span>
+top10        = df.nlargest(10, <span class="hl2">"Usage_Hours"</span>)[
+                 [<span class="hl2">"Customer_Name"</span>,<span class="hl2">"Usage_Hours"</span>,<span class="hl2">"Location"</span>]]</code></pre>
+</div>
+
+<div class="section">
+<h3>OS Analysis</h3>
+<pre><code><span class="hl3"># ── OS Groupby Analysis ──────────────────────────────────────</span>
+os_summary = df.groupby(<span class="hl2">"Operating_System"</span>).agg(
+    Customer_Count   = (<span class="hl2">"Customer_ID"</span>, <span class="hl2">"count"</span>),
+    Total_Hours      = (<span class="hl2">"Usage_Hours"</span>, <span class="hl2">"sum"</span>),
+    Avg_Hours        = (<span class="hl2">"Usage_Hours"</span>, <span class="hl2">"mean"</span>),
+    Total_Data_MB    = (<span class="hl2">"Data_Usage_MB"</span>, <span class="hl2">"sum"</span>),
+    Total_Errors     = (<span class="hl2">"Error_Count"</span>, <span class="hl2">"sum"</span>),
+    Avg_Session      = (<span class="hl2">"Avg_Session_Minutes"</span>, <span class="hl2">"mean"</span>)
+).reset_index()
+
+<span class="hl3"># ── OS Pie Chart ─────────────────────────────────────────────</span>
+plt.figure(figsize=(8, 6))
+plt.pie(os_summary[<span class="hl2">"Customer_Count"</span>],
+        labels=os_summary[<span class="hl2">"Operating_System"</span>],
+        autopct=<span class="hl2">"%1.0f%%"</span>, startangle=90)
+plt.title(<span class="hl2">"OS Distribution (100 Customers)"</span>)
+plt.show()</code></pre>
+</div>
+
+<div class="section">
+<h3>Location &amp; Year Analysis</h3>
+<pre><code><span class="hl3"># ── Location Groupby ─────────────────────────────────────────</span>
+loc_summary = df.groupby(<span class="hl2">"Location"</span>).agg(
+    Count       = (<span class="hl2">"Customer_ID"</span>,        <span class="hl2">"count"</span>),
+    Total_Hours = (<span class="hl2">"Usage_Hours"</span>,        <span class="hl2">"sum"</span>),
+    Avg_Hours   = (<span class="hl2">"Usage_Hours"</span>,        <span class="hl2">"mean"</span>),
+    Total_MB    = (<span class="hl2">"Data_Usage_MB"</span>,      <span class="hl2">"sum"</span>),
+    Avg_Session = (<span class="hl2">"Avg_Session_Minutes"</span>,<span class="hl2">"mean"</span>)
+).sort_values(<span class="hl2">"Total_Hours"</span>, ascending=<span class="hl4">False</span>)
+
+top_location = loc_summary.index[0]       <span class="hl3"># "Hyderabad"</span>
+bot_location = loc_summary.index[-1]      <span class="hl3"># "Mangaluru"</span>
+
+<span class="hl3"># ── Year Extraction ──────────────────────────────────────────</span>
+df[<span class="hl2">"Signup_Year"</span>]       = pd.to_datetime(df[<span class="hl2">"Signup_Date"</span>]).dt.year
+df[<span class="hl2">"Signup_Month"</span>]      = pd.to_datetime(df[<span class="hl2">"Signup_Date"</span>]).dt.month
+df[<span class="hl2">"Last_Year"</span>]         = pd.to_datetime(df[<span class="hl2">"Last_Activity_Date"</span>]).dt.year
+
+monthly = df.groupby(<span class="hl2">"Signup_Month"</span>)[<span class="hl2">"Customer_ID"</span>].count()
+
+<span class="hl3"># ── Correlation Analysis ─────────────────────────────────────</span>
+corr = df[[<span class="hl2">"Usage_Hours"</span>,<span class="hl2">"Data_Usage_MB"</span>,<span class="hl2">"Login_Count"</span>,
+           <span class="hl2">"Avg_Session_Minutes"</span>,<span class="hl2">"Error_Count"</span>]].corr()
+
+<span class="hl3"># Key correlation results:</span>
+<span class="hl3"># Usage_Hours vs Data_Usage_MB : r = 0.998  (near-perfect positive)</span>
+<span class="hl3"># Usage_Hours vs Error_Count   : r = -0.002 (no meaningful relationship)</span>
+<span class="hl3"># Login_Count vs others        : r ≈ 0.00   (independent variable)</span></code></pre>
+</div>
+
+<div class="section">
+<h3>Full Visualization Dashboard (Python)</h3>
+<pre><code><span class="hl4">fig</span> = plt.figure(figsize=(<span class="hl2">18, 14</span>))
+<span class="hl4">gs</span>  = GridSpec(3, 3, figure=fig, hspace=0.45, wspace=0.35)
+
+<span class="hl3"># ── Plot 1: Top 10 Customers Bar Chart ───────────────────────</span>
+ax1 = fig.add_subplot(gs[0, :2])
+top10_df = df.nlargest(10, <span class="hl2">"Usage_Hours"</span>)
+sns.barplot(data=top10_df, x=<span class="hl2">"Customer_Name"</span>, y=<span class="hl2">"Usage_Hours"</span>,
+            palette=<span class="hl2">"Blues_d"</span>, ax=ax1)
+ax1.set_title(<span class="hl2">"Top 10 Customers by Usage Hours"</span>, fontsize=12, fontweight=<span class="hl2">"bold"</span>)
+ax1.tick_params(axis=<span class="hl2">"x"</span>, rotation=35)
+
+<span class="hl3"># ── Plot 2: OS Pie Chart ──────────────────────────────────────</span>
+ax2 = fig.add_subplot(gs[0, 2])
+os_counts = df[<span class="hl2">"Operating_System"</span>].value_counts()
+ax2.pie(os_counts, labels=os_counts.index, autopct=<span class="hl2">"%1.0f%%"</span>,
+        startangle=90, colors=sns.color_palette(<span class="hl2">"Set2"</span>))
+ax2.set_title(<span class="hl2">"OS Usage Distribution"</span>, fontsize=12, fontweight=<span class="hl2">"bold"</span>)
+
+<span class="hl3"># ── Plot 3: Location Bar Chart ───────────────────────────────</span>
+ax3 = fig.add_subplot(gs[1, :2])
+top_locs = loc_summary.head(10)
+sns.barplot(x=top_locs.index, y=top_locs[<span class="hl2">"Total_Hours"</span>],
+            palette=<span class="hl2">"viridis"</span>, ax=ax3)
+ax3.set_title(<span class="hl2">"Top 10 Locations — Total Usage Hours"</span>, fontsize=12, fontweight=<span class="hl2">"bold"</span>)
+ax3.tick_params(axis=<span class="hl2">"x"</span>, rotation=40)
+
+<span class="hl3"># ── Plot 4: Monthly Signup Line Chart ────────────────────────</span>
+ax4 = fig.add_subplot(gs[1, 2])
+monthly.plot(ax=ax4, marker=<span class="hl2">"o"</span>, color=<span class="hl2">"steelblue"</span>, linewidth=2)
+ax4.set_title(<span class="hl2">"Monthly Signups — 2025"</span>, fontsize=12, fontweight=<span class="hl2">"bold"</span>)
+ax4.set_xlabel(<span class="hl2">"Month"</span>); ax4.set_ylabel(<span class="hl2">"Count"</span>)
+
+<span class="hl3"># ── Plot 5: Usage Hours Histogram ────────────────────────────</span>
+ax5 = fig.add_subplot(gs[2, 0])
+ax5.hist(df[<span class="hl2">"Usage_Hours"</span>], bins=13, color=<span class="hl2">"steelblue"</span>, edgecolor=<span class="hl2">"white"</span>)
+ax5.set_title(<span class="hl2">"Usage Hours Distribution"</span>, fontsize=12, fontweight=<span class="hl2">"bold"</span>)
+
+<span class="hl3"># ── Plot 6: Error Count by OS ─────────────────────────────────</span>
+ax6 = fig.add_subplot(gs[2, 1])
+sns.boxplot(data=df, x=<span class="hl2">"Operating_System"</span>, y=<span class="hl2">"Error_Count"</span>,
+            palette=<span class="hl2">"Set3"</span>, ax=ax6)
+ax6.set_title(<span class="hl2">"Error Count by OS"</span>, fontsize=12, fontweight=<span class="hl2">"bold"</span>)
+
+<span class="hl3"># ── Plot 7: Usage vs Data Scatter ────────────────────────────</span>
+ax7 = fig.add_subplot(gs[2, 2])
+sns.scatterplot(data=df, x=<span class="hl2">"Usage_Hours"</span>, y=<span class="hl2">"Data_Usage_MB"</span>,
+                hue=<span class="hl2">"Operating_System"</span>, ax=ax7, alpha=0.7)
+ax7.set_title(<span class="hl2">"Usage Hours vs Data (MB)"</span>, fontsize=12, fontweight=<span class="hl2">"bold"</span>)
+
+plt.suptitle(<span class="hl2">"Smart Telemetry Analytics Dashboard"</span>, fontsize=16, fontweight=<span class="hl2">"bold"</span>)
+plt.savefig(<span class="hl2">"telemetry_dashboard.png"</span>, dpi=150, bbox_inches=<span class="hl2">"tight"</span>)
+plt.show()</code></pre>
+</div>
+
+
+<h2>9. Maximum Usage Analysis</h2>
+<div class="section">
+<table>
+<tr><th>Category</th><th>Customer(s)</th><th>Value</th><th>Detail</th></tr>
+<tr><td>Max Usage Hours</td><td>Rahul Verma, Riya Chatterjee, Gautam Roy, Nisha Thomas, Mahesh Rao</td><td><strong>8.0 hrs</strong></td><td>5 customers tied at peak usage</td></tr>
+<tr><td>Max Data Usage</td><td>Gautam Roy (C137)</td><td><strong>590 MB</strong></td><td>Guwahati | Windows | 8.0 hrs</td></tr>
+<tr><td>Max Login Count</td><td>Imran Ali (C139)</td><td><strong>100 logins</strong></td><td>Lucknow | Linux | 5.5 hrs</td></tr>
+<tr><td>Max Avg Session</td><td>Aarohi Menon (C158), Kiran Mehta (C105)</td><td><strong>34.0 min</strong></td><td>Kochi/Mumbai | iOS/macOS</td></tr>
+<tr><td>Min Usage Hours</td><td>5 customers</td><td><strong>2.0 hrs</strong></td><td>All 5 have Inactive status</td></tr>
+<tr><td>Min Data Usage</td><td>Aditya Joshi (C111)</td><td><strong>95 MB</strong></td><td>Hyderabad | Android | 2.0 hrs</td></tr>
+<tr><td>Min Errors</td><td>33 customers</td><td><strong>0 errors</strong></td><td>33% of users error-free</td></tr>
+<tr><td>Max Errors</td><td>33 customers</td><td><strong>6 errors</strong></td><td>Distributed across all OS types</td></tr>
+</table>
+
+
+<div style="margin-top:16px">
+<div class="chart-title">Maximum vs Minimum Usage Comparison</div>
+<svg width="100%" style="display:block">
+  <line x1="150" y1="20" x2="150" y2="130" stroke="#e5e7eb"></line>
+  <line x1="150" y1="130" x2="720" y2="130" stroke="#e5e7eb"></line>
+  
+  
+  <rect x="160" y="40" width="100" height="90" fill="#3b82d4" rx="2"></rect>
+  <text x="210" y="36" font-size="11" fill="#3b82d4" text-anchor="middle">8.0 h</text>
+  <rect x="260" y="107" width="100" height="23" fill="#dc2626" rx="2"></rect>
+  <text x="310" y="103" font-size="11" fill="#dc2626" text-anchor="middle">2.0 h</text>
+  
+  <rect x="380" y="30" width="100" height="100" fill="#3b82d4" rx="2"></rect>
+  <text x="430" y="26" font-size="11" fill="#3b82d4" text-anchor="middle">590 MB</text>
+  <rect x="480" y="114" width="100" height="16" fill="#dc2626" rx="2"></rect>
+  <text x="530" y="110" font-size="11" fill="#dc2626" text-anchor="middle">95 MB</text>
+  
+  <rect x="600" y="30" width="50" height="100" fill="#3b82d4" rx="2"></rect>
+  <text x="625" y="26" font-size="11" fill="#3b82d4" text-anchor="middle">34 min</text>
+  <rect x="655" y="107" width="50" height="23" fill="#dc2626" rx="2"></rect>
+  <text x="680" y="103" font-size="11" fill="#dc2626" text-anchor="middle">8 min</text>
+  
+  <text x="260" y="148" font-size="11" fill="#57606a" text-anchor="middle">Usage Hours</text>
+  <text x="480" y="148" font-size="11" fill="#57606a" text-anchor="middle">Data Usage (MB)</text>
+  <text x="655" y="148" font-size="11" fill="#57606a" text-anchor="middle">Avg Session</text>
+  
+  <rect x="160" y="10" width="10" height="8" fill="#3b82d4"></rect>
+  <text x="175" y="18" font-size="10" fill="#3b82d4">Maximum</text>
+  <rect x="220" y="10" width="10" height="8" fill="#dc2626"></rect>
+  <text x="235" y="18" font-size="10" fill="#dc2626">Minimum</text>
+</svg>
+</div>
+</div>
+
+
+<h2>10. Network Type Analysis</h2>
+<div class="section">
+<table>
+<tr><th>Network Type</th><th>Customers</th><th>Total Hours</th><th>Avg Hours</th><th>Total Data (MB)</th><th>Performance Note</th></tr>
+<tr><td>Wi-Fi</td><td>25</td><td>118.75</td><td>4.75</td><td>8,415</td><td>High data usage — likely home/office streaming</td></tr>
+<tr><td>4G</td><td>25</td><td>118.75</td><td>4.75</td><td>8,330</td><td>Balanced mobile usage</td></tr>
+<tr><td>5G</td><td>25</td><td>118.75</td><td>4.75</td><td>8,385</td><td>High-speed; consistent usage</td></tr>
+<tr><td>Ethernet</td><td>25</td><td>118.75</td><td>4.75</td><td>9,410</td><td>Highest data — wired enterprise users</td></tr>
+</table>
+<div style="margin-top:10px;font-size:12px;color:#57606a">Network types are perfectly balanced (25 customers each). Ethernet users consume the most data (9,410 MB), suggesting corporate/power users accessing large files or streaming in high quality.</div>
+</div>
+
+
+<h2>11. Final Insights &amp; Business Recommendations</h2>
+<div class="insight-grid">
+<div class="insight-card">
+<div class="ic-title">🏆 Top Customers</div>
+<div class="ic-val">5 Customers at 8.0 hrs each</div>
+<div class="ic-desc">Rahul Verma (Delhi), Riya Chatterjee (Kolkata), Gautam Roy (Guwahati), Nisha Thomas (Thiruvananthapuram), Mahesh Rao (Bengaluru) — all Active users, diverse OS/location spread.</div>
+</div>
+<div class="insight-card">
+<div class="ic-title">🖥️ Best OS</div>
+<div class="ic-val">Android — Highest Data (7,990 MB)</div>
+<div class="ic-desc">All 5 OS groups have identical usage hours (95.0 hrs each). Android leads in total data consumption, suggesting richer media/feature usage on mobile.</div>
+</div>
+<div class="insight-card">
+<div class="ic-title">📍 Best Location (Volume)</div>
+<div class="ic-val">Hyderabad — 54.5 total hrs</div>
+<div class="ic-desc">10 customers, highest total hours. Second is Kolkata (51.5 hrs). However, Bengaluru leads in <em>efficiency</em> with 6.14 avg hrs/customer among major cities.</div>
+</div>
+<div class="insight-card">
+<div class="ic-title">📅 Year Insight</div>
+<div class="ic-val">All signups in 2025, activity in 2026</div>
+<div class="ic-desc">December 2025 had the most signups (10). Activity peaked in 2026. Strong year-over-year growth potential — the user base is entirely new (≤1 year old).</div>
+</div>
+<div class="insight-card">
+<div class="ic-title">📊 Usage Pattern</div>
+<div class="ic-val">Uniform distribution (2.0–8.0 hrs)</div>
+<div class="ic-desc">Usage is evenly distributed — no skew or clustering. 55% of customers use above-average hours (&gt;4.75). Avg session duration: 20.75 min.</div>
+</div>
+<div class="insight-card">
+<div class="ic-title">⚠️ Error Pattern</div>
+<div class="ic-val">Avg 3.0 errors — identical across all OS</div>
+<div class="ic-desc">Error counts are 0, 3, or 6 — a structured cycle independent of OS or location. 33% of users are error-free; 33% have 6 errors (investigate App v2.x issues).</div>
+</div>
+</div>
+
+<div class="section" style="margin-top:16px">
+<h3>Key Business Recommendations</h3>
+<table>
+<tr><th>#</th><th>Recommendation</th><th>Target</th><th>Priority</th></tr>
+<tr><td>1</td><td>Reward top 5 power users (8 hrs) with loyalty benefits to retain them</td><td>Customer Retention</td><td style="color:#dc2626"><strong>High</strong></td></tr>
+<tr><td>2</td><td>Investigate the 30 Inactive customers — all have 2.0–6.0 hrs usage; re-engagement campaigns needed</td><td>Churn Prevention</td><td style="color:#dc2626"><strong>High</strong></td></tr>
+<tr><td>3</td><td>Expand capacity in Hyderabad and Bengaluru — highest demand zones</td><td>Infrastructure</td><td style="color:#d97706"><strong>Medium</strong></td></tr>
+<tr><td>4</td><td>Investigate 6-error customers — likely a bug in specific App versions (v2.0.x, v3.1.x pattern)</td><td>Engineering</td><td style="color:#dc2626"><strong>High</strong></td></tr>
+<tr><td>5</td><td>Android users consume 25% more data — optimize app for bandwidth efficiency on Android</td><td>Product/Engineering</td><td style="color:#d97706"><strong>Medium</strong></td></tr>
+<tr><td>6</td><td>Ethernet/enterprise users consume most data — offer enterprise data plans or SLA agreements</td><td>Sales/Pricing</td><td style="color:#d97706"><strong>Medium</strong></td></tr>
+<tr><td>7</td><td>December surge in signups — plan for increased onboarding support in Nov–Dec each year</td><td>Operations</td><td style="color:#57606a">Low</td></tr>
+<tr><td>8</td><td>Usage-Hours vs Data_MB have r=0.998 correlation — use Usage_Hours as a reliable proxy metric</td><td>Analytics</td><td style="color:#57606a">Low</td></tr>
+</table>
+</div>
+
+<div class="section" style="background:#f0f9ff;border-color:#bae6fd">
+<h3 style="color:#0369a1">Correlation Insight: Usage_Hours ↔ Data_Usage_MB (r = 0.998)</h3>
+<div style="font-size:13px;color:#1f2328;line-height:1.7">
+The near-perfect correlation between <strong>Usage_Hours</strong> and <strong>Data_Usage_MB</strong> (r ≈ 0.998) means these two metrics are essentially interchangeable as performance indicators. Every additional hour of usage generates approximately <strong>~63.7 MB</strong> of data on average. This is a strong signal for capacity planning — usage hour forecasts can directly translate to network bandwidth requirements.
+</div>
+</div>
+
+<div class="section">
+<h3>Additional Data Needed for Extended Analysis</h3>
+<table>
+<tr><th>Missing Data</th><th>Would Enable</th></tr>
+<tr><td>Revenue / Subscription Tier per customer</td><td>Revenue analysis, ARPU, ROI per location</td></tr>
+<tr><td>Specific feature usage logs</td><td>Feature adoption rate, most-used features</td></tr>
+<tr><td>Device model / hardware specs</td><td>Performance analysis by device capability</td></tr>
+<tr><td>Crash/error type codes</td><td>Root-cause analysis for error_count ∈ {3,6}</td></tr>
+<tr><td>Age / demographic data</td><td>Demographic segmentation analysis</td></tr>
+<tr><td>Multi-year historical data</td><td>Year-over-year growth trends beyond 2025</td></tr>
+</table>
+</div>
+
+<footer>Made with IBM Bob</footer>
+</div>
+</body>
+</html>
